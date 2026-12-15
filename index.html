@@ -135,11 +135,9 @@ const GROUND = [
   gf({ x1: 7.8, y1: -10, x2: 7.8, y2: -6, out: 1, h: 3.3 }),
   gf({ x1: 7.8, y1: -6, x2: 8.4, y2: -6, out: -1, h: 3.0, extend: true }),
   gf({ x1: 8.4, y1: -6, x2: 8.4, y2: 0.6, out: 1, h: 3.0, ops: [[-4.5, -1.5, W(0.9, 2.3, { cols: 2 })]] }),
-  gf({ x1: 5.03, y1: 0.6, x2: 8.4, y2: 0.6, out: 1, h: 3.0, extend: true, zones: [[8.0, 8.7, 'grey']],
-       ops: [[5.85, 7.7, W(1.75, 2.3, { cols: 2 })]] }),
-  gf({ x1: 5.03, y1: 0.6, x2: 5.03, y2: 1.9, out: 1, h: 3.5, mat: 'grey' }),
-  gf({ x1: 2.95, y1: 1.9, x2: 5.03, y2: 1.9, out: 1, h: 3.5, extend: true, mat: 'grey', ops: [[3.8, 4.27, W(1.1, 2.27)]] }),
-  gf({ x1: 2.95, y1: 0.2, x2: 2.95, y2: 1.9, out: -1, h: 3.5, mat: 'grey' }),
+  gf({ x1: 2.95, y1: 0.6, x2: 8.4, y2: 0.6, out: 1, h: 3.0, extend: true, zones: [[8.0, 8.7, 'grey']],
+       ops: [[3.55, 4.45, W(1.75, 2.3)], [5.85, 7.7, W(1.75, 2.3, { cols: 2 })]] }),
+  gf({ x1: 2.95, y1: 0.2, x2: 2.95, y2: 0.6, out: -1, h: 3.3, mat: 'grey' }),
   gf({ x1: 0.85, y1: 0.2, x2: 2.95, y2: 0.2, out: 1, h: 3.3, extend: true, mat: 'grey', ops: [[1.07, 1.6, W(0.47, 2.27, { rows: [1.75] })]] }),
   gf({ x1: 0.85, y1: -1.0, x2: 0.85, y2: 0.2, out: -1, h: 3.3, mat: 'grey' }),
   gf({ x1: -2.5, y1: -1.0, x2: 0.85, y2: -1.0, out: 1, h: 3.3, extend: true, mat: 'siding',
@@ -169,7 +167,7 @@ const GROUND = [
 const UPPER = [
   // A — two-storey wing, left
   ff({ x1: -8.4, y1: 0, x2: -2.5, y2: 0, out: 1, h: 2.85, extend: true, zones: [[-8.7, -7.95, 'grey']],
-       ops: [[-7.95, -5.75, W(0.2, 2.45, { cols: 2, rows: [1.75], band: 'siding' })], [-5.45, -2.75, W(0.5, 2.35, { cols: 3, rows: [1.95] })]] }),
+       ops: [[-7.95, -5.75, W(0.2, 2.45, { cols: 2, rows: [1.75], band: 'siding' })], [-5.45, -2.75, W(1.7, 2.45, { cols: 3 })]] }),
   ff({ x1: -8.4, y1: -10, x2: -8.4, y2: 0, out: -1, h: 2.85, ops: [[-8.5, -6.5, W(0.9, 2.2, { cols: 2 })], [-3.6, -1.6, W(0.9, 2.2, { cols: 2 })]] }),
   ff({ x1: -8.4, y1: -10, x2: -2.5, y2: -10, out: -1, h: 2.85, extend: true, ops: [[-7.2, -5.0, W(0.9, 2.2, { cols: 2 })]] }),
   ff({ x1: -2.5, y1: -10, x2: -2.5, y2: 0, out: 1, h: 2.85 }),
@@ -209,12 +207,13 @@ const ROOMS = [            // floor finishes: [x1, y1, x2, y2, finish]
   [-8.4, -5.5, -2.5, 0, 'plain'], [-8.4, -10, -5.0, -5.5, 'plain'], [-5.0, -10, 0.85, -5.5, 'plain'],
   [-2.5, -5.5, 0.85, -3.0, 'plain'], [-2.5, -3.0, 2.95, -1.0, 'plain'], [0.85, -5.5, 2.95, -3.0, 'plain'],
   [0.85, -1.0, 2.95, 0.2, 'plain'], [0.85, -10, 5.03, -5.5, 'tile40'], [2.95, -5.5, 5.03, -1.0, 'plain'],
-  [2.95, -1.0, 5.03, 1.9, 'tile30'], [5.03, -10, 7.8, -6, 'tile30'], [5.03, -6, 8.4, 0.6, 'plain'],
+  [2.95, -1.0, 5.03, 0.6, 'tile30'], [5.03, -10, 7.8, -6, 'tile30'], [5.03, -6, 8.4, 0.6, 'plain'],
   [-9.8, -8, -8.4, -1.5, 'tile30'],
 ];
-const PORCH = [[-5.43, 0.15, -2.5, 2.6], [-2.5, -0.85, 0.85, 2.6], [0.85, 0.35, 2.95, 2.6], [2.95, 2.05, 4.43, 2.6]];
+const PORCH = [[-5.43, 0.15, -2.5, 2.6], [-2.5, -0.85, 0.85, 2.6], [0.85, 0.35, 2.95, 2.6]];
+const STEPS = { x1: -3.0, x2: 1.36, d: 0.35, n: 2 };     // two broad treads in front of the door
 const FOOT = [[-9.8, -8, -8.4, -1.5], [-8.4, -10, -2.5, 0], [-2.5, -10, 0.85, -1.0], [0.85, -10, 2.95, 0.2],
-              [2.95, -10, 5.03, 1.9], [5.03, -10, 7.8, -6], [5.03, -6, 8.4, 0.6]];
+              [2.95, -10, 5.03, 0.6], [5.03, -10, 7.8, -6], [5.03, -6, 8.4, 0.6]];
 
 /* =========================================================
    Plan drawing (floor texture)
@@ -266,11 +265,12 @@ function planTexture() {
     });
   }
   pen(1.2);
-  line(-5.43, 0.15, -5.43, 2.6); line(-5.43, 2.6, 4.43, 2.6); line(4.43, 2.6, 4.43, 2.05);
-  // side steps
-  fillR(4.43, 2.05, 5.18, 2.6, '#f3f2ef');
-  pen(1.1); for (const x of [4.68, 4.93, 5.18]) line(x, 2.05, x, 2.6);
-  line(4.43, 2.6, 5.18, 2.6);
+  line(-5.43, 0.15, -5.43, 2.6); line(-5.43, 2.6, 2.95, 2.6); line(2.95, 2.6, 2.95, 0.6);
+  // front steps
+  fillR(STEPS.x1, 2.6, STEPS.x2, 2.6 + STEPS.n * STEPS.d, '#f3f2ef');
+  pen(1.1);
+  for (let i = 1; i <= STEPS.n; i++) line(STEPS.x1, 2.6 + i * STEPS.d, STEPS.x2, 2.6 + i * STEPS.d);
+  line(STEPS.x1, 2.6, STEPS.x1, 2.6 + STEPS.n * STEPS.d); line(STEPS.x2, 2.6, STEPS.x2, 2.6 + STEPS.n * STEPS.d);
   // entrance marker
   g.fillStyle = INK;
   g.beginPath(); g.moveTo(...P(-0.82, 0.05)); g.lineTo(...P(-1.0, 0.36)); g.lineTo(...P(-0.64, 0.36)); g.closePath(); g.fill();
@@ -353,8 +353,8 @@ function planTexture() {
   pen(0.9, 'rgba(28,28,26,.5)'); for (let x = 1.1; x < 2.8; x += 0.18) line(x - 0.06, -0.62, x + 0.06, -0.18); pen();
 
   /* powder room */
-  rect(4.75, 0.8, 4.96, 1.24); ell(4.5, 1.02, 0.25, 0.18);
-  rect(3.3, 1.4, 4.15, 1.82); ell(3.72, 1.6, 0.22, 0.13);
+  rect(4.3, 0.31, 4.74, 0.52); ell(4.52, 0.08, 0.18, 0.24);
+  rect(3.03, -0.15, 3.45, 0.5); ell(3.24, 0.17, 0.13, 0.2);
 
   /* bathroom */
   rrect(5.15, -9.88, 6.85, -9.15, 0.08); rrect(5.25, -9.8, 6.75, -9.23, 0.2); circ(5.45, -9.52, 0.04);
@@ -586,18 +586,33 @@ async function build(renderer) {
       return pts.slice(0, -1).map((p, i) => [p, pts[i + 1]]);
     };
     const ops = (w.ops || []).map(([a, b, o]) => ({ a, b, ...o })).sort((p, q) => p.a - q.a);
+    // solid pieces carry no outlines of their own: the wall is outlined once, as one mass
     let cur = u0;
     for (const o of ops) {
-      if (o.a > cur) for (const [p, q] of split(cur, o.a)) B.add(lbox(Mx, p, q, 0, H, -ht, ht), zoneMat(p, q));
+      if (o.a > cur) for (const [p, q] of split(cur, o.a)) B.add(lbox(Mx, p, q, 0, H, -ht, ht), zoneMat(p, q), false);
       cur = o.b;
     }
-    if (u1 > cur) for (const [p, q] of split(cur, u1)) B.add(lbox(Mx, p, q, 0, H, -ht, ht), zoneMat(p, q));
+    if (u1 > cur) for (const [p, q] of split(cur, u1)) B.add(lbox(Mx, p, q, 0, H, -ht, ht), zoneMat(p, q), false);
+    B.line(new THREE.EdgesGeometry(lbox(Mx, u0, u1, 0, H, -ht, ht)));
+    if (w.ext) for (const [z1, z2] of zones) for (const zz of [z1, z2]) if (zz > u0 + 1e-3 && zz < u1 - 1e-3) {
+      const zf = ez * (ht + 0.002);
+      B.line(polyline(Mx, [[zz, 0], [zz, H]], zf));                    // cladding joint
+    }
 
     for (const o of ops) {
       const { a, b } = o, wd = b - a;
       const pm = o.band ? M[o.band] : zoneMat(a, b);
-      if (o.s > 0) B.add(lbox(Mx, a, b, 0, o.s, -ht, ht), pm);
-      if (o.h < H) B.add(lbox(Mx, a, b, o.h, H, -ht, ht), pm);
+      if (o.s > 0) B.add(lbox(Mx, a, b, 0, o.s, -ht, ht), pm, false);
+      if (o.h < H) B.add(lbox(Mx, a, b, o.h, H, -ht, ht), pm, false);
+      if (o.band && w.ext) {                                              // cladding band joints
+        const zf = ez * (ht + 0.002);
+        if (o.s > 0) B.line(polyline(Mx, [[a, 0], [a, o.s], [b, 0], [b, o.s]], zf));
+        if (o.h < H) B.line(polyline(Mx, [[a, o.h], [a, H], [b, o.h], [b, H]], zf));
+      }
+      if (w.ext && o.glass && o.s > 0.3) {                                // slim metal sill
+        const zs = ez > 0 ? [ht - 0.02, ht + 0.045] : [-ht - 0.045, -ht + 0.02];
+        B.add(lbox(Mx, a - 0.03, b + 0.03, o.s - 0.03, o.s, zs[0], zs[1]), M.frame, false);
+      }
       if (!o.glass) continue;
       // the pane sits close to the outside face, framed and divided
       const zc = w.ext ? ez * (ht - 0.07) : 0, fd = 0.06, fw = 0.05;
@@ -634,29 +649,29 @@ async function build(renderer) {
 
   /* ---------- base, porch, roofs, canopy ---------- */
   const S = new Bucket();
-  for (const [x1, y1, x2, y2] of FOOT) S.add(box(x1 - 0.15, x2 + 0.15, 0, FFL - 0.006, y1 - 0.15, y2 + 0.15), M.plinth, false);
+  for (const [x1, y1, x2, y2] of FOOT) S.add(box(x1 - 0.12, x2 + 0.12, 0, FFL - 0.006, y1 - 0.12, y2 + 0.12), M.plinth, false);
   for (const [x1, y1, x2, y2] of PORCH) S.add(box(x1, x2, 0, FFL - 0.006, y1, y2), M.stone, false);
-  S.add(box(-5.43, 4.43, 0, FFL - 0.006, 2.598, 2.6), M.stone);                 // crisp outline on the porch front
-  for (let i = 0; i < 3; i++) S.add(box(4.43 + i * 0.25, 4.68 + i * 0.25, 0, FFL - 0.15 * (i + 1), 2.05, 2.6), M.stone);
+  S.add(box(-5.43, 2.95, 0, FFL - 0.006, 2.598, 2.6), M.stone);                 // crisp outline on the porch front
+  for (let i = 0; i < STEPS.n; i++) {
+    const top = FFL - (FFL / (STEPS.n + 1)) * (i + 1);
+    S.add(box(STEPS.x1, STEPS.x2, 0, top, 2.6, 2.6 + STEPS.d * (i + 1)), M.trim);
+  }
   S.add(box(-5.6, -3.4, FFL, 5.45, 0.15, 0.7), M.white);                        // portal beside the entrance
   const slab = (x1, x2, y1, y2, z1, z2) => S.add(box(x1, x2, z1, z2, y1, y2), M.trim);
   slab(-8.55, -2.4, -10.15, 0.15, FFB + 2.85, FFB + 3.1);      // A roof
-  slab(-8.9, -8.4, -0.8, 0.0, FFB + 2.35, FFB + 2.8);          // A side ledge
   slab(-2.5, -0.6, -10.15, -0.85, FFB + 2.55, FFB + 2.8);      // B roof
   slab(-1.2, 3.55, -10.4, -0.7, FFB + 3.65, FFB + 4.1);        // C roof
   slab(0.75, 3.05, -1.3, 0.3, FFB + 3.05, FFB + 3.12);         // D coping
   slab(2.85, 8.45, -10.15, -0.1, FFB + 2.55, FFB + 2.8);       // E roof
-  slab(5.0, 9.77, -0.4, 1.0, FFL + 3.0, FFL + 3.25);           // F roof
+  slab(2.95, 9.77, -0.4, 1.0, FFL + 3.0, FFL + 3.25);          // F roof
   slab(7.8, 9.77, -6.3, -0.4, FFL + 3.0, FFL + 3.25);
   slab(-10.3, -8.4, -8.3, -1.1, FFL + 2.6, FFL + 2.9);         // annex roof
-  slab(2.85, 5.13, -1.0, 2.0, FFL + 3.5, FFL + 3.65);          // G coping
-  slab(-3.8, 3.0, -1.0, 1.8, FFL + 2.65, FFL + 3.0);           // entrance canopy
-  for (const x of [-3.6, 2.8]) S.add(box(x - 0.07, x + 0.07, FFL, FFL + 2.65, 1.53, 1.67), M.trim);
+  slab(-3.4, 0.85, -1.0, 1.8, FFL + 2.65, FFL + 2.95);          // entrance canopy, carried by the portal
   house.add(S.build());
 
   // ground line for the elevation
   const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x2a2a28, transparent: true, opacity: 0 });
-  scene.add(new THREE.Mesh(box(-12.5, 12.5, 0, 0.025, 2.62, 2.65), groundLineMat));
+  scene.add(new THREE.Mesh(box(-12.5, 12.5, 0, 0.025, 3.32, 3.35), groundLineMat));
 
   // soft contact shadow: the footprint, blurred, sitting just under the house
   {
@@ -665,7 +680,7 @@ async function build(renderer) {
     const g = c.getContext('2d');
     const P = v => ((v + SPAN / 2) / SPAN) * N;
     g.fillStyle = '#000';
-    for (const [x1, y1, x2, y2] of [...FOOT, [-5.43, 0, 5.2, 2.6]]) g.fillRect(P(x1 - cx), P(y1 - cz), P(x2 - cx) - P(x1 - cx), P(y2 - cz) - P(y1 - cz));
+    for (const [x1, y1, x2, y2] of [...FOOT, [-5.43, 0, 2.95, 3.3]]) g.fillRect(P(x1 - cx), P(y1 - cz), P(x2 - cx) - P(x1 - cx), P(y2 - cz) - P(y1 - cz));
     // three box-blur passes on the alpha channel
     const img = g.getImageData(0, 0, N, N), a = new Float32Array(N * N), tmp = new Float32Array(N * N);
     for (let i = 0; i < N * N; i++) a[i] = img.data[i * 4 + 3] / 255;
