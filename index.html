@@ -28,9 +28,9 @@
     --paper:#efeeeb;
     --paper-2:#e9e8e4;
     --ink:#1b1b1a;
-    --ink-2:#5a5954;
-    --muted:#96948e;
-    --rule:rgba(27,27,26,.12);
+    --ink-2:#474641;
+    --muted:#7c7a74;
+    --rule:rgba(27,27,26,.14);
     --font:"Jost","Futura","Century Gothic",system-ui,sans-serif;
     --ease:cubic-bezier(.22,1,.36,1);
     --pad:clamp(20px,3.2vw,48px);
@@ -85,11 +85,23 @@
   .hero{position:relative;height:100vh;height:100svh;overflow:hidden}
   #scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s var(--ease)}
   .ready #scene{opacity:1}
-  .under{position:absolute;left:0;right:0;top:calc(50% + var(--model-half, 22vh) + 4vh);text-align:center;
-         opacity:0;transform:translateY(8px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
-  .settled .under{opacity:1;transform:none}
-  .under h1{font-weight:400;font-size:clamp(18px,1.7vw,24px);letter-spacing:.01em}
-  .under p{margin-top:.5em;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + clamp(28px,4.5vh,52px));
+         padding:0 var(--pad);text-align:center;display:flex;flex-direction:column;align-items:center}
+  .intro > *{opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+  .settled .intro > *{opacity:1;transform:none}
+  .settled .intro > :nth-child(2){transition-delay:.1s}
+  .settled .intro > :nth-child(3){transition-delay:.2s}
+  .intro h1{font-weight:400;font-size:clamp(28px,3.1vw,44px);line-height:1.12;letter-spacing:-.012em;max-width:18em;color:var(--ink)}
+  .intro p{margin-top:14px;font-size:clamp(15px,1.15vw,17px);line-height:1.55;color:var(--ink-2);max-width:34em}
+  .actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;font-size:14px;letter-spacing:.02em;
+       border:1px solid var(--ink);transition:background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
+  .btn svg{width:14px;height:14px;transition:transform .45s var(--ease)}
+  .btn:hover svg{transform:translateX(3px)}
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:#000}
+  .btn.ghost{border-color:rgba(27,27,26,.28);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--ink)}
   .cue{position:absolute;left:50%;bottom:22px;width:1px;height:38px;background:var(--rule);overflow:hidden;opacity:0;transition:opacity 1s var(--ease) .6s}
   .cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 2.4s var(--ease) infinite}
   @keyframes cue{to{top:100%}}
@@ -171,7 +183,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    #scene,.nav,.under,.rv,.sheet{transition:none}
+    #scene,.nav,.intro > *,.rv,.sheet{transition:none}
     .rv{opacity:1;transform:none}
     .status i::after,.cue::after{animation:none}
   }
@@ -205,9 +217,14 @@
 <main>
 <section class="hero" id="top">
   <canvas id="scene" role="img" aria-label="A house drawing itself as a floor plan, then turning into its front elevation"></canvas>
-  <div class="under">
-    <h1>Architectural Draftsman</h1>
-    <p>Plans · Elevations · Working drawings</p>
+  <div class="intro">
+    <h1>Architectural drawings, drafted with care.</h1>
+    <p>Freelance draftsman in Islamabad, preparing floor plans, elevations, submission sets and interior drawings in AutoCAD and SketchUp.</p>
+    <div class="actions">
+      <a class="btn primary" href="#contact">Start a project
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+      <a class="btn ghost" href="#services">View services</a>
+    </div>
   </div>
   <span class="cue" aria-hidden="true"></span>
   <noscript><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
@@ -913,8 +930,14 @@ async function build(renderer) {
   house.add(S.build());
 
   // ground line for the elevation
-  const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x2a2a28, transparent: true, opacity: 0 });
-  scene.add(new THREE.Mesh(box(-12.5, 12.5, 0, 0.025, 3.32, 3.35), groundLineMat));
+  const fadeC = document.createElement('canvas'); fadeC.width = 256; fadeC.height = 1;
+  { const g = fadeC.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.18, '#fff'); gr.addColorStop(0.82, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 1); }
+  const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x3a3936, alphaMap: new THREE.CanvasTexture(fadeC), transparent: true, opacity: 0, depthWrite: false });
+  const groundLine = new THREE.Mesh(new THREE.PlaneGeometry(26, 0.022), groundLineMat);
+  groundLine.position.set(-0.4, 0.011, 3.36);
+  scene.add(groundLine);
 
   // soft contact shadow: the footprint, blurred, sitting just under the house
   {
@@ -966,18 +989,25 @@ async function build(renderer) {
     const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
     return Math.max((h / 2) / Math.tan(vf / 2), (w / 2) / Math.tan(hf / 2)) / fill;
   };
+  let lastW = 0, lastH = 0;
   function resize() {
     const w = innerWidth, h = innerHeight;
+    // mobile address bars change the height while scrolling: ignore small height-only changes
+    if (w === lastW && Math.abs(h - lastH) < 140) return;
+    lastW = w; lastH = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.setViewOffset(w, h, 0, h * 0.06, w, h);
+    const narrow = w < 700, short = h < 720;
+    const lift = h * (narrow ? 0.17 : short ? 0.17 : 0.14);       // drawing sits above centre, copy below
+    camera.setViewOffset(w, h, 0, lift, w, h);
     camera.updateProjectionMatrix();
-    const narrow = w < 700;
-    rTop = fitR(TOP.w, TOP.h, narrow ? 0.86 : 0.5);
-    rFront = fitR(FRONT.w, FRONT.h, narrow ? 0.86 : 0.5);
+    const fill = narrow ? 0.84 : short ? 0.36 : 0.42;
+    rTop = fitR(TOP.w, TOP.h, fill);
+    rFront = fitR(FRONT.w, FRONT.h, fill);
     const vf = THREE.MathUtils.degToRad(camera.fov);
-    const half = ((FRONT.h / 2) / (rFront * Math.tan(vf / 2))) * (h / 2);
-    root.style.setProperty('--model-half', `${Math.round(half - h * 0.06)}px`);
+    const half = Math.max(((FRONT.h / 2) / (rFront * Math.tan(vf / 2))) * (h / 2),
+                          ((TOP.h / 2) / (rTop * Math.tan(vf / 2))) * (h / 2) * 0.55);
+    root.style.setProperty('--model-bottom', `${Math.round(h / 2 - lift + half)}px`);
   }
   resize();
   addEventListener('resize', resize);
@@ -993,12 +1023,46 @@ async function build(renderer) {
   // pointer gimbal
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const hasHover = matchMedia('(hover: hover)').matches;
+  let lastInput = -1e9;                 // last touch or tilt, so idle drift steps aside
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     ptr.tx = (e.clientX / innerWidth) * 2 - 1;
     ptr.ty = (e.clientY / innerHeight) * 2 - 1;
   }, { passive: true });
   root.addEventListener('pointerleave', () => { ptr.tx = 0; ptr.ty = 0; });
+
+  // phones: a finger moving over the hero steers it (scrolling still works)
+  const hero = $('.hero');
+  const touch = e => {
+    const tt = e.touches[0]; if (!tt) return;
+    ptr.tx = clamp((tt.clientX / innerWidth) * 2 - 1, -1, 1);
+    ptr.ty = clamp((tt.clientY / innerHeight) * 2 - 1, -1, 1) * 0.6;
+    lastInput = performance.now() / 1000;
+  };
+  hero.addEventListener('touchstart', touch, { passive: true });
+  hero.addEventListener('touchmove', touch, { passive: true });
+  hero.addEventListener('touchend', () => { ptr.tx = 0; ptr.ty = 0; }, { passive: true });
+
+  // phones: tilting the device turns the house (needs HTTPS; iOS asks once, on first tap)
+  let base = null;
+  const orient = e => {
+    if (e.gamma == null || e.beta == null) return;
+    if (!base) base = { g: e.gamma, b: e.beta };
+    base.g += (e.gamma - base.g) * 0.004;              // slowly re-centre on how the phone is held
+    base.b += (e.beta - base.b) * 0.004;
+    ptr.tx = clamp((e.gamma - base.g) / 22, -1, 1);
+    ptr.ty = clamp((e.beta - base.b) / 22, -1, 1);
+    lastInput = performance.now() / 1000;
+  };
+  if (!hasHover && 'DeviceOrientationEvent' in window) {
+    const D = window.DeviceOrientationEvent;
+    if (typeof D.requestPermission === 'function') {
+      addEventListener('touchend', function ask() {
+        removeEventListener('touchend', ask);
+        D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', orient); }).catch(() => {});
+      }, { passive: true });
+    } else addEventListener('deviceorientation', orient);
+  }
 
   /* ---------- timeline ----------
      0.0 – 1.9 s  walls draw themselves along their length
@@ -1031,14 +1095,14 @@ async function build(renderer) {
     const e = eQuint(p) * 0.35 + eSine(p) * 0.65;                  // long, soft acceleration and landing
     cut.constant = lerp(CUT, 9.5, eSine(clamp((p - 0.05) / 0.8)));
     uPoche.value = 1 - sstep(0.0, 0.3, p);                         // dark cut caps fade before the walls grow
-    groundLineMat.opacity = sstep(0.7, 1, p) * 0.5;
+    groundLineMat.opacity = sstep(0.7, 1, p) * 0.32;
     contactMat.opacity = 0.32 * f;
 
     if (p >= 1 && !settled) { settled = true; root.classList.add('settled'); }
     follow = settled ? Math.min(1, follow + dt * 0.35) : 0;
 
     // 3 — a calm gimbal: small range, slow easing
-    if (!hasHover && settled) { ptr.tx = Math.sin(t * 0.18) * 0.5; ptr.ty = Math.sin(t * 0.13) * 0.4; }
+    if (!hasHover && settled && sec - lastInput > 3) { ptr.tx = Math.sin(t * 0.18) * 0.5; ptr.ty = Math.sin(t * 0.13) * 0.4; }
     const kk = 1 - Math.exp(-dt * 1.8);
     ptr.x += (ptr.tx - ptr.x) * kk;
     ptr.y += (ptr.ty - ptr.y) * kk;
