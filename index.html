@@ -55,10 +55,10 @@
   .nav.solid::after{transform:scaleX(1)}
 
   .brand{justify-self:start;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1}
-  .brand .mark{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--ink);
-               font-size:10px;font-weight:500;letter-spacing:.06em}
+  .brand .mark{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);
+               font-size:10px;font-weight:500;letter-spacing:0;line-height:1;flex:none}
   .brand b{font-weight:500;letter-spacing:.01em}
-  .brand span{color:var(--muted);padding-left:12px;border-left:1px solid var(--rule)}
+  .brand .role{color:var(--muted);padding-left:12px;border-left:1px solid var(--rule)}
 
   .menu{display:flex;gap:clamp(20px,2.6vw,40px);font-size:13px;letter-spacing:.04em;line-height:1}
   .menu a{position:relative;display:flex;align-items:baseline;gap:6px;color:var(--ink-2);padding:8px 0;transition:color .3s}
@@ -85,7 +85,7 @@
   .hero{position:relative;height:100vh;height:100svh;overflow:hidden}
   #scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s var(--ease)}
   .ready #scene{opacity:1}
-  .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + clamp(28px,4.5vh,52px));
+  .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + var(--intro-gap, 40px));
          padding:0 var(--pad);text-align:center;display:flex;flex-direction:column;align-items:center}
   .intro > *{opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
   .settled .intro > *{opacity:1;transform:none}
@@ -177,7 +177,7 @@
     .channels > *{padding:18px 0;border-bottom:1px solid var(--rule)}
   }
   @media (max-width: 560px){
-    .brand span{display:none}
+    .brand .role{display:none}
     .facts{grid-template-columns:1fr}
     .facts div,.facts div + div{border-right:0;padding:20px 0;border-bottom:1px solid var(--rule)}
     footer .wrap{flex-direction:column}
@@ -196,7 +196,7 @@
   <a class="brand" href="#top" aria-label="Naveed Ahmad, home">
     <span class="mark" aria-hidden="true">NA</span>
     <b>Naveed Ahmad</b>
-    <span>Draftsman</span>
+    <span class="role">Draftsman</span>
   </a>
   <nav class="menu" aria-label="Sections">
     <a href="#about"><i>01</i>About</a>
@@ -936,7 +936,7 @@ async function build(renderer) {
     gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.18, '#fff'); gr.addColorStop(0.82, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 256, 1); }
   const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x3a3936, alphaMap: new THREE.CanvasTexture(fadeC), transparent: true, opacity: 0, depthWrite: false });
-  const groundLine = new THREE.Mesh(new THREE.PlaneGeometry(26, 0.022), groundLineMat);
+  const groundLine = new THREE.Mesh(new THREE.PlaneGeometry(23, 0.02), groundLineMat);
   groundLine.position.set(-0.4, 0.011, 3.36);
   scene.add(groundLine);
 
@@ -984,41 +984,6 @@ async function build(renderer) {
   /* ---------- framing: small and centred, lifted a touch for the caption ---------- */
   const TOP = { look: new THREE.Vector3(-0.7, FFL, -3.75), w: 18.6, h: 13.0 };
   const FRONT = { look: new THREE.Vector3(0, 4.0, -1.0), w: 20.4, h: 8.2, phi: 1.5 };
-  let rTop = 80, rFront = 80, rTurn = 80;
-  const fitR = (w, h, fill) => {
-    const vf = THREE.MathUtils.degToRad(camera.fov);
-    const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-    return Math.max((h / 2) / Math.tan(vf / 2), (w / 2) / Math.tan(hf / 2)) / fill;
-  };
-  let lastW = 0, lastH = 0;
-  function resize() {
-    const w = innerWidth, h = innerHeight;
-    // mobile address bars change the height while scrolling: ignore small height-only changes
-    if (w === lastW && Math.abs(h - lastH) < 140) return;
-    lastW = w; lastH = h;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    const narrow = w < 700, short = h < 720;
-    const lift = h * (narrow ? 0.17 : short ? 0.17 : 0.14);       // drawing sits above centre, copy below
-    camera.setViewOffset(w, h, 0, lift, w, h);
-    camera.updateProjectionMatrix();
-    const fill = narrow ? 0.84 : short ? 0.36 : 0.42;
-    rTop = fitR(TOP.w, TOP.h, fill);
-    rFront = fitR(FRONT.w, FRONT.h, fill);
-    // mid-turn the house is seen at an angle and fills more of the frame: keep its
-    // bounding sphere clear of the navigation bar (space above the drawing's centre)
-    const above = h / 2 - lift - (68 + 24);
-    const fillTurn = Math.min(fill, (2 * above) / h, narrow ? 0.9 : 0.62);
-    const SPH = 12.5 * 2 * 0.86;                                   // house diameter, softened for projection
-    rTurn = fitR(SPH, SPH, fillTurn);
-    const vf = THREE.MathUtils.degToRad(camera.fov);
-    const half = Math.max(((FRONT.h / 2) / (rFront * Math.tan(vf / 2))) * (h / 2),
-                          ((TOP.h / 2) / (rTop * Math.tan(vf / 2))) * (h / 2) * 0.55);
-    root.style.setProperty('--model-bottom', `${Math.round(h / 2 - lift + half)}px`);
-  }
-  resize();
-  addEventListener('resize', resize);
-
   const look = new THREE.Vector3();
   function place(phi, theta, r, lk) {
     const s = Math.sin(phi);
@@ -1026,6 +991,75 @@ async function build(renderer) {
     if (phi < 0.002) camera.up.set(-Math.sin(theta), 0, -Math.cos(theta)); else camera.up.set(0, 1, 0);
     camera.lookAt(lk);
   }
+  let rTop = 80, rFront = 80;
+  const lift = { top: 0, mid: 0, end: 0 };
+  const NAV = 68;
+  // bounding boxes of what is on screen in each phase (plan sheet / whole house)
+  const PLAN_BOX = [[-10.2, FFL, -10.4], [8.8, FFL, 3.4]];
+  const HOUSE_BOX = [[-10.3, 0, -10.4], [9.8, 8.0, 3.4]];
+  const corners = ([[x1, y1, z1], [x2, y2, z2]]) => {
+    const out = [];
+    for (const x of [x1, x2]) for (const y of [y1, y2]) for (const z of [z1, z2]) out.push(new THREE.Vector3(x, y, z));
+    return out;
+  };
+  const PLAN_PTS = corners(PLAN_BOX), HOUSE_PTS = corners(HOUSE_BOX);
+  const pose = e => ({
+    phi: lerp(0.0001, FRONT.phi, e), theta: -0.3 * Math.sin(Math.PI * e),
+    r: lerp(rTop, rFront, e), look: new THREE.Vector3().lerpVectors(TOP.look, FRONT.look, e),
+  });
+  // screen-space vertical extent (px, without lift) of a point set at a pose
+  const extent = (pts, ps, h) => {
+    place(ps.phi, ps.theta, ps.r, ps.look);
+    camera.updateMatrixWorld();
+    let lo = Infinity, hi = -Infinity;
+    for (const p of pts) { const v = p.clone().project(camera); const y = (1 - v.y) / 2 * h; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    return [lo, hi];
+  };
+
+  let lastW = 0, lastH = 0;
+  function resize(force) {
+    const w = innerWidth, h = innerHeight;
+    // mobile address bars change the height while scrolling: ignore small height-only changes
+    if (force !== true && w === lastW && Math.abs(h - lastH) < 140) return;
+    lastW = w; lastH = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+
+    const narrow = w < 700;
+    const introH = $('.intro').offsetHeight;
+    const gap = narrow ? 36 : 44, bottom = narrow ? 56 : 64;
+    let fill = narrow ? 0.86 : 0.44, endBox, group;
+    for (let i = 0; i < 8; i++) {                       // shrink until drawing + copy fit
+      rTop = fitR(TOP.w, TOP.h, fill);
+      rFront = fitR(FRONT.w, FRONT.h, fill);
+      endBox = extent(HOUSE_PTS, pose(1), h);
+      group = (endBox[1] - endBox[0]) + gap + introH;
+      if (group <= h - NAV - bottom - 24) break;
+      fill *= 0.92;
+    }
+    // final: drawing + copy centred as one group between the nav and the bottom
+    const groupTop = NAV + Math.max(12, (h - NAV - bottom - group) / 2);
+    lift.end = endBox[0] - groupTop;
+    // start: the plan alone, centred in the same space
+    const planBox = extent(PLAN_PTS, pose(0), h);
+    lift.top = (planBox[0] + planBox[1]) / 2 - (NAV + (h - NAV - bottom) / 2);
+    // middle of the turn: the angled house is taller, so it glides lower (same size) to stay clear of the nav
+    const midBox = extent(HOUSE_PTS, pose(0.5), h);
+    lift.mid = Math.min((lift.top + lift.end) / 2, midBox[0] - (NAV + 20));
+    root.style.setProperty('--model-bottom', `${Math.round(endBox[1] - lift.end)}px`);
+    root.style.setProperty('--intro-gap', `${gap}px`);
+  }
+  // smooth path through start, middle and end offsets
+  const liftAt = e => {
+    const c = 2 * lift.mid - 0.5 * (lift.top + lift.end);
+    return (1 - e) * (1 - e) * lift.top + 2 * e * (1 - e) * c + e * e * lift.end;
+  };
+  resize(true);
+  addEventListener('resize', resize);
+  document.fonts.ready.then(() => resize(true));
+
 
   // pointer gimbal
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -1040,15 +1074,15 @@ async function build(renderer) {
 
   // phones: a finger moving over the hero steers it (scrolling still works)
   const hero = $('.hero');
-  const touch = e => {
+  let t0x = 0, t0y = 0;
+  hero.addEventListener('touchstart', e => { const tt = e.touches[0]; t0x = tt.clientX; t0y = tt.clientY; lastInput = performance.now() / 1000; }, { passive: true });
+  hero.addEventListener('touchmove', e => {
     const tt = e.touches[0]; if (!tt) return;
-    ptr.tx = clamp((tt.clientX / innerWidth) * 2 - 1, -1, 1);
-    ptr.ty = clamp((tt.clientY / innerHeight) * 2 - 1, -1, 1) * 0.6;
+    ptr.tx = clamp((tt.clientX - t0x) / (innerWidth * 0.45), -1, 1);
+    ptr.ty = clamp((tt.clientY - t0y) / (innerHeight * 0.5), -1, 1) * 0.5;
     lastInput = performance.now() / 1000;
-  };
-  hero.addEventListener('touchstart', touch, { passive: true });
-  hero.addEventListener('touchmove', touch, { passive: true });
-  hero.addEventListener('touchend', () => { ptr.tx = 0; ptr.ty = 0; }, { passive: true });
+  }, { passive: true });
+  hero.addEventListener('touchend', () => { ptr.tx = 0; ptr.ty = 0; lastInput = performance.now() / 1000; }, { passive: true });
 
   // phones: tilting the device turns the house (needs HTTPS; iOS asks once, on first tap)
   let base = null;
@@ -1109,17 +1143,18 @@ async function build(renderer) {
     follow = settled ? Math.min(1, follow + dt * 0.35) : 0;
 
     // 3 — a calm gimbal: small range, slow easing
-    if (!hasHover && settled && sec - lastInput > 3) { ptr.tx = Math.sin(t * 0.18) * 0.5; ptr.ty = Math.sin(t * 0.13) * 0.4; }
+    if (!hasHover && settled && sec - lastInput > 2.5) { ptr.tx = Math.sin(t * 0.32) * 0.75; ptr.ty = Math.sin(t * 0.23) * 0.5; }
     const kk = 1 - Math.exp(-dt * 1.8);
     ptr.x += (ptr.tx - ptr.x) * kk;
     ptr.y += (ptr.ty - ptr.y) * kk;
     const fo = eSine(follow);
 
-    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035, 0.0001, 1.53);
-    const theta = -0.3 * Math.sin(Math.PI * e) - fo * ptr.x * 0.13;
+    const gain = hasHover ? 1 : 2;                                  // phones: a touch more, still gentle
+    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.53);
+    const theta = -0.3 * Math.sin(Math.PI * e) - fo * ptr.x * 0.13 * gain;
     look.lerpVectors(TOP.look, FRONT.look, e);
-    const rBase = lerp(rTop, rFront, e);
-    place(phi, theta, lerp(rBase, Math.max(rBase, rTurn), Math.sin(Math.PI * e)), look);
+    camera.setViewOffset(lastW, lastH, 0, liftAt(e), lastW, lastH);
+    place(phi, theta, lerp(rTop, rFront, e), look);
     renderer.render(scene, camera);
   }
 
