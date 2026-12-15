@@ -1068,7 +1068,7 @@ async function build(renderer) {
 
   // pointer gimbal
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-  const hasHover = matchMedia('(hover: hover)').matches;
+  const hasHover = matchMedia('(hover: hover) and (pointer: fine)').matches;   // false on phones and tablets
   let lastInput = -1e9;                 // last touch or tilt, so idle drift steps aside
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
@@ -1083,8 +1083,8 @@ async function build(renderer) {
   hero.addEventListener('touchstart', e => { const tt = e.touches[0]; t0x = tt.clientX; t0y = tt.clientY; lastInput = performance.now() / 1000; }, { passive: true });
   hero.addEventListener('touchmove', e => {
     const tt = e.touches[0]; if (!tt) return;
-    ptr.tx = clamp((tt.clientX - t0x) / (innerWidth * 0.45), -1, 1);
-    ptr.ty = clamp((tt.clientY - t0y) / (innerHeight * 0.5), -1, 1) * 0.5;
+    ptr.tx = clamp((tt.clientX - t0x) / (innerWidth * 0.3), -1, 1);
+    ptr.ty = clamp((tt.clientY - t0y) / (innerHeight * 0.35), -1, 1) * 0.6;
     lastInput = performance.now() / 1000;
   }, { passive: true });
   hero.addEventListener('touchend', () => { ptr.tx = 0; ptr.ty = 0; lastInput = performance.now() / 1000; }, { passive: true });
@@ -1094,19 +1094,23 @@ async function build(renderer) {
   const orient = e => {
     if (e.gamma == null || e.beta == null) return;
     if (!base) base = { g: e.gamma, b: e.beta };
-    base.g += (e.gamma - base.g) * 0.004;              // slowly re-centre on how the phone is held
-    base.b += (e.beta - base.b) * 0.004;
-    ptr.tx = clamp((e.gamma - base.g) / 22, -1, 1);
-    ptr.ty = clamp((e.beta - base.b) / 22, -1, 1);
+    base.g += (e.gamma - base.g) * 0.0025;             // slowly re-centre on how the phone is held
+    base.b += (e.beta - base.b) * 0.0025;
+    ptr.tx = clamp((e.gamma - base.g) / 14, -1, 1);
+    ptr.ty = clamp((e.beta - base.b) / 14, -1, 1);
     lastInput = performance.now() / 1000;
   };
   if (!hasHover && 'DeviceOrientationEvent' in window) {
     const D = window.DeviceOrientationEvent;
     if (typeof D.requestPermission === 'function') {
-      addEventListener('touchend', function ask() {
-        removeEventListener('touchend', ask);
-        D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', orient); }).catch(() => {});
-      }, { passive: true });
+      let asked = false;
+      const ask = () => {
+        if (asked) return; asked = true;
+        D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', orient); })
+          .catch(() => { asked = false; });
+      };
+      addEventListener('touchend', ask, { passive: true });
+      addEventListener('click', ask);
     } else addEventListener('deviceorientation', orient);
   }
 
@@ -1145,16 +1149,16 @@ async function build(renderer) {
     contactMat.opacity = 0.32 * f;
 
     if (p >= 1 && !settled) { settled = true; root.classList.add('settled'); }
-    follow = settled ? Math.min(1, follow + dt * 0.35) : 0;
+    follow = settled ? Math.min(1, follow + dt * (hasHover ? 0.35 : 1.5)) : 0;
 
     // 3 — a calm gimbal: small range, slow easing
     if (!hasHover && settled && sec - lastInput > 2.5) { ptr.tx = Math.sin(t * 0.32) * 0.75; ptr.ty = Math.sin(t * 0.23) * 0.5; }
-    const kk = 1 - Math.exp(-dt * 1.8);
+    const kk = 1 - Math.exp(-dt * (hasHover ? 1.8 : (sec - lastInput < 2.5 ? 10 : 2)));   // phones: follow touch/tilt almost instantly
     ptr.x += (ptr.tx - ptr.x) * kk;
     ptr.y += (ptr.ty - ptr.y) * kk;
     const fo = eSine(follow);
 
-    const gain = hasHover ? 1 : 2;                                  // phones: a touch more, still gentle
+    const gain = hasHover ? 1 : 2.4;                                // phones: a touch more, still gentle
     const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.53);
     const theta = -0.3 * Math.sin(Math.PI * e) - fo * ptr.x * 0.13 * gain;
     look.lerpVectors(TOP.look, FRONT.look, e);
