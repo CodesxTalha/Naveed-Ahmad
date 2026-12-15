@@ -992,6 +992,11 @@ async function build(renderer) {
     camera.lookAt(lk);
   }
   let rTop = 80, rFront = 80;
+  const fitR = (w, h, fill) => {
+    const vf = THREE.MathUtils.degToRad(camera.fov);
+    const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    return Math.max((h / 2) / Math.tan(vf / 2), (w / 2) / Math.tan(hf / 2)) / fill;
+  };
   const lift = { top: 0, mid: 0, end: 0 };
   const NAV = 68;
   // bounding boxes of what is on screen in each phase (plan sheet / whole house)
