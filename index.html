@@ -433,7 +433,7 @@ function glassTexture() {                   // 3 × 3 m with soft diagonal refle
   gr.addColorStop(0, '#9da3a5'); gr.addColorStop(1, '#868c8e');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   g.save(); g.translate(256, 256); g.rotate(-0.85); g.translate(-256, -256);
-  for (const [x, w, a] of [[40, 60, .18], [120, 16, .14], [300, 90, .16], [410, 22, .12]]) {
+  for (const [x, w, a] of [[40, 60, .1], [120, 16, .08], [300, 90, .09], [410, 22, .07]]) {
     g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, -300, w, 1100);
   }
   g.restore();
@@ -461,18 +461,19 @@ async function build(renderer) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(20, 1, 1, 400);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 2.0));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  // Soft, even light: a bright sky fill and a gentle, fixed sun.
+  // Shadows only land on the ground and floor (never on the walls themselves),
+  // with a low-resolution, heavily blurred map so they stay airy.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdedcd6, 2.35));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.05);
   sun.castShadow = true;
-  const SM = lowEnd ? 1024 : 2048;
-  sun.shadow.mapSize.set(SM, SM);
-  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 90 });
-  sun.shadow.radius = 9; sun.shadow.blurSamples = 16; sun.shadow.bias = -0.0005;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 });
+  sun.shadow.radius = 14; sun.shadow.blurSamples = 25; sun.shadow.bias = -0.0008;
+  sun.shadow.intensity = 0.5;
   scene.add(sun, sun.target);
   sun.target.position.set(-0.7, 0, -3.7);
-  const SUN_PLAN = new THREE.Vector3(9, 20, -11).normalize();     // shadows fall left and down, like an ink plan
-  const SUN_ELEV = new THREE.Vector3(9, 17, 15).normalize();      // lights the facade for the elevation
-  const sunDir = new THREE.Vector3();
+  sun.position.copy(sun.target.position).addScaledVector(new THREE.Vector3(6, 22, 9).normalize(), 40);
 
   /* ---------- materials ---------- */
   // Section cut: everything above it is hidden. Back faces render as dark poché,
@@ -486,12 +487,15 @@ async function build(renderer) {
     return t;
   };
   const POCHE = 0.29;
+  // uPoche: 1 = cut walls read as dark poché (plan), 0 = plain surfaces (while the house rises)
+  const uPoche = { value: 1 };
   const mat = (color, o = {}) => {
     const m = new THREE.MeshLambertMaterial({ color, map: o.map || null, side: THREE.DoubleSide, clippingPlanes: [cut], clipShadows: true });
     const b = (o.back ?? POCHE).toFixed(3);
     m.onBeforeCompile = s => {
-      s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>',
-        `#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor = vec4(vec3(${b}), gl_FragColor.a);`);
+      s.uniforms.uPoche = uPoche;
+      s.fragmentShader = 'uniform float uPoche;\n' + s.fragmentShader.replace('#include <dithering_fragment>',
+        `#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor.rgb = mix(gl_FragColor.rgb * 0.9, vec3(${b}), uPoche);`);
     };
     m.customProgramCacheKey = () => 'b' + b;
     return m;
@@ -506,7 +510,7 @@ async function build(renderer) {
     glass:  mat(0xffffff, { map: tex(glassTexture(), 3, 3), back: 0.5 }),
     frame:  mat(0x3d3d3b, { back: 0.22 }),
   };
-  const EDGE = new THREE.LineBasicMaterial({ color: 0x1e1e1d, transparent: true, opacity: 0.55, clippingPlanes: [cut] });
+  const EDGE = new THREE.LineBasicMaterial({ color: 0x1e1e1d, transparent: true, opacity: 0.38, clippingPlanes: [cut] });
   const fading = [M.stone, M.plinth];        // fade in with the plan
   fading.forEach(m => { m.transparent = true; m.opacity = 0; });
 
@@ -542,7 +546,7 @@ async function build(renderer) {
         const geo = mergeGeometries(list);
         if (offset) geo.translate(-offset.x, -offset.y, -offset.z);
         const mesh = new THREE.Mesh(geo, m);
-        mesh.castShadow = m !== M.glass; mesh.receiveShadow = true;
+        mesh.castShadow = m !== M.glass; mesh.receiveShadow = false;
         group.add(mesh);
       }
       if (this.e.length) {
@@ -652,7 +656,36 @@ async function build(renderer) {
 
   // ground line for the elevation
   const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x2a2a28, transparent: true, opacity: 0 });
-  scene.add(new THREE.Mesh(box(-12.5, 12.5, 0, 0.035, 2.62, 2.66), groundLineMat));
+  scene.add(new THREE.Mesh(box(-12.5, 12.5, 0, 0.025, 2.62, 2.65), groundLineMat));
+
+  // soft contact shadow: the footprint, blurred, sitting just under the house
+  {
+    const N = 160, SPAN = 32, cx = -0.7, cz = -3.7;
+    const c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d');
+    const P = v => ((v + SPAN / 2) / SPAN) * N;
+    g.fillStyle = '#000';
+    for (const [x1, y1, x2, y2] of [...FOOT, [-5.43, 0, 5.2, 2.6]]) g.fillRect(P(x1 - cx), P(y1 - cz), P(x2 - cx) - P(x1 - cx), P(y2 - cz) - P(y1 - cz));
+    // three box-blur passes on the alpha channel
+    const img = g.getImageData(0, 0, N, N), a = new Float32Array(N * N), tmp = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i++) a[i] = img.data[i * 4 + 3] / 255;
+    const R = 4;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        let s = 0, n = 0; for (let d = -R; d <= R; d++) { const xx = x + d; if (xx >= 0 && xx < N) { s += a[y * N + xx]; n++; } } tmp[y * N + x] = s / n;
+      }
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        let s = 0, n = 0; for (let d = -R; d <= R; d++) { const yy = y + d; if (yy >= 0 && yy < N) { s += tmp[yy * N + x]; n++; } } a[y * N + x] = s / n;
+      }
+    }
+    for (let i = 0; i < N * N; i++) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 40; img.data[i * 4 + 3] = a[i] * 255; }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var contactMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false });
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN), contactMat);
+    contact.rotation.x = -Math.PI / 2; contact.position.set(cx, 0.002, cz); contact.renderOrder = 0;
+    scene.add(contact);
+  }
 
   /* ---------- plan sheet ---------- */
   const planMat = new THREE.MeshLambertMaterial({ map: tex(planTexture()), transparent: true, opacity: 0, depthWrite: false });
@@ -662,7 +695,7 @@ async function build(renderer) {
   plan.receiveShadow = true; plan.renderOrder = 1;
   scene.add(plan);
 
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ color: 0x2a2a28, opacity: 0.18, depthWrite: false }));
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ color: 0x2a2a28, opacity: 0.09, depthWrite: false }));
   catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.001; catcher.receiveShadow = true;
   scene.add(catcher);
 
@@ -714,46 +747,53 @@ async function build(renderer) {
      1.2 – 2.4 s  plan line-work, porch and base fade in
      3.0 – 7.2 s  the plan turns into the front elevation as the section cut rises
      after        the model follows the cursor                                    */
-  const T_TURN0 = 3.0, T_TURN = 4.2;
-  const order = groundWalls.map((g, i) => ({ g, d: (i / groundWalls.length) * 1.25 }));
-  const clock = new THREE.Clock();
-  let started = -1, settled = false, follow = 0, faded = false;
+  const T_TURN0 = 2.7, T_TURN = 5.6;
+  const order = groundWalls.map((g, i) => ({ g, d: (i / groundWalls.length) * 1.3 }));
+  const eSine = x => 0.5 - 0.5 * Math.cos(Math.PI * x);          // gentlest in-out
+  const eQuint = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
+  let started = -1, last = 0, settled = false, follow = 0, faded = false;
 
-  function frame() {
-    const dt = Math.min(clock.getDelta(), 0.05);
-    if (started < 0) started = performance.now() / 1000;
-    const t = reduced ? 99 : performance.now() / 1000 - started;
+  function frame(now = performance.now()) {
+    const sec = now / 1000;
+    if (started < 0) { started = sec; last = sec; }
+    const dt = Math.min(sec - last, 0.05); last = sec;
+    const t = reduced ? 99 : sec - started;
 
-    for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eOut(clamp((t - d) / 0.6)));
-    const f = sstep(1.2, 2.4, t);
+    // 1 — the walls draft themselves in
+    for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eQuint(clamp((t - d) / 0.9)));
+    const f = sstep(1.0, 2.4, t);
     planMat.opacity = f;
     if (!faded) {
       fading.forEach(m => (m.opacity = f));
       if (f >= 1) { faded = true; fading.forEach(m => { m.transparent = false; m.needsUpdate = true; }); }
     }
 
+    // 2 — one continuous move: tilt, turn and rise share the same slow curve
     const p = clamp((t - T_TURN0) / T_TURN);
-    const e = eInOut(p);
-    cut.constant = lerp(CUT, 9.5, eInOut(clamp((p - 0.08) / 0.72)));
-    groundLineMat.opacity = sstep(0.75, 1, p) * 0.85;
-    sunDir.copy(SUN_PLAN).lerp(SUN_ELEV, e).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(sunDir, 40);
+    const e = eQuint(p) * 0.35 + eSine(p) * 0.65;                  // long, soft acceleration and landing
+    cut.constant = lerp(CUT, 9.5, eSine(clamp((p - 0.05) / 0.8)));
+    uPoche.value = 1 - sstep(0.0, 0.3, p);                         // dark cut caps fade before the walls grow
+    groundLineMat.opacity = sstep(0.7, 1, p) * 0.5;
+    contactMat.opacity = 0.32 * f;
 
     if (p >= 1 && !settled) { settled = true; root.classList.add('settled'); }
-    follow = settled ? Math.min(1, follow + dt * 0.6) : 0;
-    if (!hasHover && settled) { ptr.tx = Math.sin(t * 0.3) * 0.7; ptr.ty = Math.sin(t * 0.22) * 0.5; }
-    const kk = 1 - Math.pow(0.004, dt);
+    follow = settled ? Math.min(1, follow + dt * 0.35) : 0;
+
+    // 3 — a calm gimbal: small range, slow easing
+    if (!hasHover && settled) { ptr.tx = Math.sin(t * 0.18) * 0.5; ptr.ty = Math.sin(t * 0.13) * 0.4; }
+    const kk = 1 - Math.exp(-dt * 1.8);
     ptr.x += (ptr.tx - ptr.x) * kk;
     ptr.y += (ptr.ty - ptr.y) * kk;
-    const fo = eInOut(follow);
+    const fo = eSine(follow);
 
-    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.1, 0.0001, 1.53);
-    const theta = -0.5 * Math.sin(Math.PI * e) - fo * ptr.x * 0.42;
+    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035, 0.0001, 1.53);
+    const theta = -0.3 * Math.sin(Math.PI * e) - fo * ptr.x * 0.13;
     look.lerpVectors(TOP.look, FRONT.look, e);
     place(phi, theta, lerp(rTop, rFront, e), look);
     renderer.render(scene, camera);
   }
 
+  renderer.compile(scene, camera);
   frame();
   root.classList.add('ready');
   renderer.setAnimationLoop(frame);
