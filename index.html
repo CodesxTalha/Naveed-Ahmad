@@ -1,289 +1,798 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Naveed Ahmad - Professional Draftsman | Architectural Design & Drafting Services</title>
-    <meta name="description" content="Naveed Ahmad - Expert draftsman specializing in architectural design, submission drawings, interior & exterior plans. View portfolio of residential & commercial projects.">
-    <meta name="keywords" content="draftsman, architectural draftsman, Naveed Ahmad, drafting services, architectural drawings, floor plans, 2D drawings, 3D modeling, interior design, exterior design, AutoCAD, SketchUp, submission drawings, working drawings">
-    <meta name="author" content="Naveed Ahmad">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://naveed.awesomesolutions.tech/">
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://naveed.awesomesolutions.tech/">
-    <meta property="og:title" content="Naveed Ahmad - Professional Draftsman | Architectural Design & Drafting Services">
-    <meta property="og:description" content="Expert draftsman specializing in architectural design, submission drawings, interior & exterior plans. View portfolio of residential & commercial projects.">
-    <meta property="og:image" content="https://naveed.awesomesolutions.tech/static/images/NAVEED-AHMAD.jpg">
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://naveed.awesomesolutions.tech/">
-    <meta property="twitter:title" content="Naveed Ahmad - Professional Draftsman | Architectural Design & Drafting Services">
-    <meta property="twitter:description" content="Expert draftsman specializing in architectural design, submission drawings, interior & exterior plans. View portfolio of residential & commercial projects.">
-    <meta property="twitter:image" content="https://naveed.awesomesolutions.tech/static/images/NAVEED-AHMAD.jpg">
-    
-    <!-- Structured Data for Local Business -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "name": "Naveed Ahmad - Professional Draftsman",
-      "image": "https://naveed.awesomesolutions.tech/static/images/NAVEED-AHMAD.jpg",
-      "description": "Expert draftsman specializing in architectural design, submission drawings, interior & exterior plans.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Rawalpindi",
-        "addressRegion": "Punjab",
-        "addressCountry": "Pakistan"
-      },
-      "email": "muhammadnaveedahmadbader@gmail.com",
-      "telephone": "",
-      "url": "https://naveed.awesomesolutions.tech",
-      "sameAs": [
-        "https://www.instagram.com/ig__navid/",
-        "https://www.facebook.com/mhmd.nwyd.474066"
-      ],
-      "priceRange": "$$",
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday"
-        ],
-        "opens": "09:00",
-        "closes": "17:00"
-      },
-      "makesOffer": [
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Architectural Drafting Services"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "3D Visualization"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Interior & Exterior Drawings"
-          }
-        }
-      ]
-    }
-    </script>
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/css/style.css">
-    <script src="https://unpkg.com/lenis@latest/dist/lenis.min.js"></script>
-    <script>
-    const lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-    function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    </script>
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="https://www.awesomesolutions.tech/secondary-logo.png" style="border-radius: 50%;" type="image/x-icon">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Name — Architectural Draftsman</title>
+<meta name="description" content="Architectural draftsman portfolio: floor plans, sections, elevations, working drawings and 3D massing.">
+<meta name="theme-color" content="#eeede9">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+</script>
+<style>
+  /* ---------- Tokens ---------- */
+  :root{
+    --paper:#eeede9;
+    --paper-2:#e6e4de;
+    --ink:#171716;
+    --ink-2:#4a4945;
+    --muted:#8a8882;
+    --line:rgba(23,23,22,.16);
+    --line-2:rgba(23,23,22,.34);
+    --accent:#b4875c;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --frame:clamp(10px,1.4vw,18px);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  .lenis.lenis-stopped{overflow:hidden}
+  body{font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  html.lock,html.lock body{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+  /* ---------- Hero / sticky track ---------- */
+  .track{position:relative;height:250vh}
+  .hero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+
+  /* Drawing-sheet frame */
+  .sheet{position:absolute;inset:var(--frame);border:1px solid var(--line-2);pointer-events:none;z-index:4}
+  .zones{position:absolute;display:flex;font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .zones span{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+  .zx{left:0;right:0;top:0;height:14px;border-bottom:1px solid var(--line)}
+  .zx span+span::before{content:"";position:absolute;left:0;top:0;height:100%;border-left:1px solid var(--line)}
+  .zy{top:14px;bottom:0;left:0;width:14px;flex-direction:column;border-right:1px solid var(--line)}
+  .zy span+span::before{content:"";position:absolute;top:0;left:0;width:100%;border-top:1px solid var(--line)}
+
+  /* Nav */
+  .nav{position:absolute;top:calc(var(--frame) + 14px);left:calc(var(--frame) + 14px);right:var(--frame);
+       display:flex;align-items:center;justify-content:space-between;padding:18px 22px;z-index:5}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.02em;position:relative}
+  .mark::after{content:"";position:absolute;right:-1.5px;bottom:-1.5px;width:9px;height:9px;background:var(--ink)}
+  .brand b{font-weight:600;font-size:14px;letter-spacing:-.01em;display:block;line-height:1.1}
+  .brand small{display:block;color:var(--muted)}
+  .links{display:flex;gap:28px}
+  .links a{position:relative;padding:4px 0}
+  .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+  .links a:hover::after{transform:scaleX(1);transform-origin:left}
+
+  /* Room tags shown during plan phase */
+  .tags{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:0;
+       font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);will-change:transform,opacity}
+  .tag i{font-style:normal;width:18px;height:18px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:9px;background:var(--paper);color:var(--ink)}
+
+  /* Hero copy (revealed after intro) */
+  .copy{position:absolute;left:calc(var(--frame) + 14px + 22px);bottom:calc(var(--frame) + 40px);max-width:min(560px,44vw);z-index:4}
+  .copy > *{opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+  .ready .copy > *{opacity:1;transform:none}
+  .ready .copy > *:nth-child(2){transition-delay:.08s}
+  .ready .copy > *:nth-child(3){transition-delay:.18s}
+  .ready .copy > *:nth-child(4){transition-delay:.28s}
+  .eyebrow{display:flex;gap:14px;align-items:center;color:var(--ink-2);margin-bottom:18px}
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--ink)}
+  h1{font-weight:500;font-size:clamp(2.3rem,5.2vw,5rem);line-height:.98;letter-spacing:-.035em}
+  h1 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.02em}
+  .lede{margin-top:20px;max-width:40ch;color:var(--ink-2);font-size:clamp(15px,1.1vw,17px)}
+  .cta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border:1px solid var(--ink);
+       font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:background .35s,color .35s}
+  .btn.primary,.btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:transparent;color:var(--ink)}
+  .btn svg{width:12px;height:12px}
+
+  /* Title block */
+  .titleblock{position:absolute;right:calc(var(--frame) + 22px);bottom:calc(var(--frame) + 22px);z-index:4;width:300px;
+              border:1px solid var(--ink);background:rgba(238,237,233,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+              display:grid;grid-template-columns:1fr 1fr 1fr;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+              opacity:0;transform:translateY(10px);transition:opacity 1s var(--ease) .35s,transform 1s var(--ease) .35s}
+  .ready .titleblock{opacity:1;transform:none}
+  .titleblock div{padding:7px 10px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+  .titleblock div:nth-child(3n){border-right:0}
+  .titleblock .wide{grid-column:1/-1;border-right:0}
+  .titleblock .last{border-bottom:0}
+  .titleblock small{display:block;color:var(--muted);font-size:8.5px;margin-bottom:2px}
+  .titleblock strong{font-weight:600;color:var(--ink)}
+
+  /* Loader */
+  .loader{position:absolute;right:calc(var(--frame) + 26px);bottom:calc(var(--frame) + 30px);width:340px;z-index:6;
+          transition:opacity .7s var(--ease),transform .9s var(--ease)}
+  .loader.out{opacity:0;transform:translateY(12px);pointer-events:none}
+  .steps{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted)}
+  .steps span{transition:color .4s}
+  .steps span.on{color:var(--ink)}
+  .bar{height:1px;background:var(--line-2);position:relative;overflow:visible}
+  .bar i{position:absolute;left:0;top:-1px;height:3px;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+  .bar::before,.bar::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:var(--ink)}
+  .bar::before{left:0}.bar::after{right:0}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  #pct{font-variant-numeric:tabular-nums;color:var(--ink)}
+  #skip{color:var(--muted);transition:color .3s}
+  #skip:hover{color:var(--ink)}
+
+  .hint{position:absolute;left:50%;bottom:calc(var(--frame) + 26px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;
+        color:var(--ink-2);opacity:0;transition:opacity 1s var(--ease) .9s;z-index:4;pointer-events:none}
+  .ready .hint{opacity:1}
+  .ready.scrolled .hint{opacity:0;transition-delay:0s}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s var(--ease);
+    background:linear-gradient(90deg,rgba(238,237,233,.92) 0%,rgba(238,237,233,.6) 28%,rgba(238,237,233,0) 46%)}
+  .ready .hero::after{opacity:1}
+  .hint i{width:1px;height:34px;background:linear-gradient(var(--ink) 50%,transparent 50%);background-size:1px 200%;animation:drip 1.8s linear infinite}
+  @keyframes drip{from{background-position:0 100%}to{background-position:0 -100%}}
+
+  .fallback{display:none}
+  .no-webgl #scene{display:none}
+  .no-webgl .fallback{display:block;position:absolute;inset:0;background:
+     repeating-linear-gradient(0deg,transparent 0 39px,var(--line) 39px 40px),
+     repeating-linear-gradient(90deg,transparent 0 39px,var(--line) 39px 40px)}
+
+  /* ---------- Below the fold ---------- */
+  .services{padding:clamp(80px,12vw,160px) clamp(20px,6vw,90px);border-top:1px solid var(--line-2);position:relative;background:var(--paper)}
+  .services header{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+  .services h2{font-weight:500;font-size:clamp(1.9rem,3.6vw,3.2rem);letter-spacing:-.03em;line-height:1.02;max-width:16ch}
+  .services h2 em{font-family:var(--serif);font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+  .cell{padding:26px 24px 34px 0;border-right:1px solid var(--line);margin-right:24px}
+  .cell:last-child{border-right:0;margin-right:0}
+  .cell .mono{color:var(--muted)}
+  .cell h3{font-weight:500;font-size:20px;letter-spacing:-.01em;margin:30px 0 10px}
+  .cell p{color:var(--ink-2);font-size:15px;max-width:30ch}
+  footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px clamp(20px,6vw,90px);border-top:1px solid var(--line-2);color:var(--ink-2)}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .titleblock{display:none}
+    .grid{grid-template-columns:1fr 1fr}
+    .cell:nth-child(2){border-right:0;margin-right:0}
+  }
+  @media (max-width:760px){
+    .zones{display:none}
+    .nav{top:var(--frame);left:var(--frame);padding:16px}
+    .links{gap:16px}
+    .links a:not(:last-child){display:none}
+    .copy{left:calc(var(--frame) + 18px);right:calc(var(--frame) + 18px);bottom:calc(var(--frame) + 74px);max-width:none}
+    .eyebrow span+span{display:none}
+    .lede{font-size:15px}
+    .tag span{display:none}
+    .hero::after{background:linear-gradient(0deg,rgba(238,237,233,.95) 0%,rgba(238,237,233,.75) 40%,rgba(238,237,233,0) 58%)}
+    .hint{display:none}
+    .loader{left:50%;right:auto;width:min(420px,80vw);transform:translateX(-50%)}
+    .loader.out{transform:translate(-50%,12px)}
+    .grid{grid-template-columns:1fr}
+    .cell{border-right:0;margin-right:0;border-bottom:1px solid var(--line)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms!important;animation:none!important}
+  }
+</style>
 </head>
 <body>
 
-    <!-- Preloader -->
-    <div class="preloader">
-        <div class="preloader-content">
-            <div class="logo-container">
-                <img src="https://talha.awesomesolutions.tech/static/images/logo.svg" alt="Logo">
-            </div>
-            <div class="preloader-text">Naveed Ahmad</div>
-        </div>
+<!-- ======================= HERO ======================= -->
+<div class="track" id="track">
+  <section class="hero" id="hero" aria-label="Intro">
+    <canvas id="scene" aria-label="3D model of a house drawn from plan to elevation" role="img"></canvas>
+    <div class="fallback" aria-hidden="true"></div>
+
+    <div class="sheet" aria-hidden="true">
+      <div class="zones zx"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+      <div class="zones zy"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
     </div>
 
-    <header class="navbar-header">
-        <nav class="navbar">
-            <div class="logo-parent">
-                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 2000 2000" width="50"><script xmlns="" id="eppiocemhmnlbhjplcgkofciiegomcon"></script><script xmlns=""></script><script xmlns=""></script> <path transform="translate(998,374)" d="m0 0 4 2 14 24 11 20 9 15 14 25 14 24 20 34 16 28 15 26 11 19 14 26 14 24 15 26 28 49 10 17 16 28 28 48 28 49 10 17 15 26 14 25 12 20 10 18 9 15 16 28 10 17 13 23 28 48 16 28 17 29 12 21 14 24 9 16 15 25 8 14 10 16 16 28 10 17 24 42 10 17 12 21 15 26 10 17 21 36 2 5v3l-2 1h-833l-1-3 14-26 17-28 15-27 8-14 12-20 14-24 12-20 6-11 10-17 15-27 6-8 2-1h212l102-1-16-29-14-23-11-19-15-25-10-18-14-24-10-18-12-20-10-18-9-15-16-28-14-24-14-25-24-42-13-22-10-18-8-13-12-21-14-23-3-1-2 6-10 17-9 15-14 25-13 23-9 15-14 25-10 17-15 26-10 17-28 49-10 17-13 23-8 14-17 29-14 24-14 25-13 22-28 49-15 25-7 12-6 11-12 21-13 22-14 24-20 35-10 17-9 16-13 22-6 8-5 2h-254l-1-2 6-11 15-27 9-15 16-28 9-15 13-23 12-21 13-22 13-23 9-15 6-11 16-27 8-15 12-20 10-18 8-13 14-25 9-15 13-23 9-15 9-16 14-24 20-35 17-29 10-18 15-25 10-18 10-17 12-21 9-15 13-23 8-14 17-29 14-24 10-18 13-22 14-24 14-25 16-27 10-18 14-24 14-25 7-11 6-12 12-21 15-26 13-22 14-24 26-44 16-29 14-25z" fill="white"></path> </svg>
-            </div>
-            <label class="hamburger">
-                <input type="checkbox" id="hamburger-input">
-                <svg viewBox="0 0 32 32">
-                    <path class="line line-top-bottom" d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"></path>
-                    <path class="line" d="M7 16 27 16"></path>
-                </svg>
-            </label>
-            <ul class="nav-menu">
-                <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
-                <li class="nav-item"><a href="#work" class="nav-link">Work</a></li>
-                <li class="nav-item"><a href="#projects" class="nav-link">Projects</a></li>
-                <li class="nav-item"><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-        </nav>
+    <!-- EDIT: name / initials / links -->
+    <header class="nav">
+      <a class="brand" href="#top" aria-label="Home">
+        <span class="mark">YN</span>
+        <span><b>Your Name</b><small class="mono">Draftsman</small></span>
+      </a>
+      <nav class="links mono">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="hero-greeting">Hi, I am.</div>
-                <h1 class="hero-name">NAVEED AHMAD</h1>
-                <h2 class="hero-title">Professional Draftsman.</h2>
-                <div class="skills-container">
-                    <div class="skills-text typewriter" id="typewriter"></div>
-                </div>
-                <a href="#contact" class="cta-button">Get In Touch!</a>
-            </div>
-        </div>
-    </section>
+    <div class="tags" id="tags" aria-hidden="true"></div>
 
-    <!-- Social Links -->
-    <div class="social-links">
-        <a href="#" class="social-icon"></a>
-        <a href="https://www.linkedin.com/in/muhammad-naveed-ahmed-bader-3a684725a/" target="_blank" class="social-icon" aria-label="Linkedin"><i class="bi bi-linkedin"></i></a>
-        <a href="https://www.instagram.com/ig__navid/" target="_blank" class="social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-        <a href="https://www.facebook.com/mhmd.nwyd.474066" target="_blank" class="social-icon" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-        <div class="social-line"></div>
+    <div class="copy">
+      <p class="eyebrow mono"><span>Architectural Draftsman</span><span>AutoCAD · Revit · SketchUp</span></p>
+      <h1>Drawing buildings<br><em>before they exist.</em></h1>
+      <p class="lede">Plans, sections, elevations and working drawings, drafted to scale, detailed for site and delivered on time.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">View drawings
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 6h10M7 2l4 4-4 4"/></svg></a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
     </div>
 
-    <!-- Email Link -->
-    <div class="email-link">
-        <a href="mailto:muhammadnaveedahmadbader@gmail.com" class="email-text">muhammadnaveedahmadbader@gmail.com</a>
-        <div class="email-line"></div>
+    <aside class="titleblock" aria-label="Drawing title block">
+      <div class="wide"><small>Project</small><strong>Hillside Residence</strong></div>
+      <div class="wide"><small>Drawing</small><strong id="tb-draw">Ground floor plan</strong></div>
+      <div class="last"><small>Sheet</small><strong id="tb-sheet">A-101</strong></div>
+      <div class="last"><small>Scale</small><strong>1:100</strong></div>
+      <div class="last"><small>Rev</small><strong>C</strong></div>
+    </aside>
+
+    <div class="loader mono" id="loader" role="status" aria-live="polite">
+      <div class="steps"><span class="on">01 Plan</span><span>02 Extrude</span><span>03 Elevation</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="meta"><span id="pct">Loading model</span><button id="skip" type="button">Skip intro →</button></div>
     </div>
 
-    <!-- About Section -->
-    <section class="section" id="about">
-        <h2 class="section-title">About Me</h2>
-        <div class="about-content">
-            <div class="about-image">
-                <img src="static/images/NAVEED-AHMAD.jpg" alt="Naveed Ahmad - Professional Draftsman" />
-            </div>
-            <div class="about-text">
-                <p>I'm a draftsperson who loves turning ideas into reality through submission, working, and interior/exterior drawings. Proficient in industry software, I excel in precision and collaboration to bring designs to life. Committed to delivering high-quality results that blend aesthetics with functionality.</p>
-                
-                <h3>Education</h3>
-                <p>Govt. Boys High School Dhama Syedan RWP / 2019 - 2020</p>
-                <p>ICS Gordan College RWP / 2021 - 2022</p>
+    <div class="hint mono" aria-hidden="true"><span>Scroll to orbit</span><i></i></div>
+  </section>
+</div>
 
-                <h3>Skills</h3>
-                <p>Proficient in AutoCAD, SketchUp, and Photoshop <br>
-                    Precision and collaboration in design work <br>
-                    Ability to blend aesthetics with functionality</p>
-                
-                <h3>Language Skills</h3>
-                <p>English: I am good at speaking English and use it confidently in conversations. <br>
-                    Urdu & Punjabi: urdu and Punjabi are my native languages, and I'm completely comfortable speaking and understanding it.</p>
-            
-            </div>
-        </div>
-    </section>
+<!-- ======================= NEXT SECTION ======================= -->
+<section class="services" id="work">
+  <header>
+    <h2>From first sketch to <em>site-ready</em> sheets.</h2>
+    <p class="mono" style="color:var(--muted)">Services — 04</p>
+  </header>
+  <div class="grid">
+    <div class="cell"><span class="mono">01 / Plans</span><h3>Floor plans</h3><p>Measured, dimensioned and annotated layouts ready for approval.</p></div>
+    <div class="cell"><span class="mono">02 / Sections</span><h3>Sections &amp; elevations</h3><p>Levels, heights and facade details that read clearly on site.</p></div>
+    <div class="cell"><span class="mono">03 / Working</span><h3>Working drawings</h3><p>Construction sets, schedules and details for contractors.</p></div>
+    <div class="cell"><span class="mono">04 / 3D</span><h3>3D massing</h3><p>Quick models to test form, light and shadow before building.</p></div>
+  </div>
+</section>
+<footer class="mono" id="contact">
+  <span>© Your Name</span>
+  <a href="mailto:hello@example.com">hello@example.com</a>
+</footer>
 
-    <!-- Work Experience -->
-    <section class="section" id="work">
-        <h2 class="section-title">Work Experience</h2>
-        <div class="experience-item">
-            <div class="experience-title">Architectural Draftsman</div>
-            <div class="experience-company">Aenzay Interiors & Architects</div>
-            <div class="experience-duration">April 2025 – Present</div>
-            <p>
-                Joining Aenzay Interiors & Architects marked a new chapter in my professional journey, where I delved deeper into the world of architectural and interior design. <br>
-                Here, I honed my expertise in preparing detailed ceiling designs, furniture layouts, wall elevations, and material specifications tailored to each project's unique needs. <br>
-                I expanded my proficiency in 3D visualization and rendering through intensive use of SketchUp and 3ds Max, enabling me to transform design concepts into immersive visual experiences. <br>
-                Actively participating in client meetings, site visits, and collaborative design discussions, I learned to balance aesthetics with functionality while delivering precise, client-centric solutions.
-            </p>
-        </div>
-        
-        <div class="experience-item">
-            <div class="experience-title">Draftsman / Intern</div>
-            <div class="experience-company">Falcons Group</div>
-            <div class="experience-duration">October 2022 – January 2025</div>
-            <p>
-                My professional journey began at Falcons Group, where I joined as an intern and steadily grew into a full-time draftsman. This foundational experience introduced me to the practical world of architecture and construction documentation. <br>
-        
-                I worked extensively on submission and working drawings for residential, commercial, and farmhouse projects—gaining a solid understanding of project requirements and real-world applications of design. <br>
-        
-                I developed technical skills in AutoCAD for creating site plans, floor plans, elevations, and sections. I also began exploring 3D modeling and visualization using SketchUp and 3ds Max, which sparked my passion for realistic design representation. <br>
-        
-                Site visits, as-built drawing updates, and collaboration with senior team members taught me the importance of precision, teamwork, and continuous learning in a fast-paced design environment.
-            </p>
-        </div>
-        
-    </section>
+<script type="module">
+import * as THREE from 'three';
 
-    <!-- Projects -->
-    <section class="section" id="projects">
-        <h2 class="section-title">Featured Projects</h2>
-        <div class="projects-grid">
-            <div class="project-card">
-                <div class="project-title">Custom Home Design <span><a href="static/pdfs/DR YASIR.pdf" target="_blank">View <i class="bi bi-arrow-up-right"></i></a></span></div>
-                <p>Architectural drafting services for a bespoke residential project, featuring detailed floor plans for the first floor (2,647 SFT) and mumty floor (665 SFT).<br>The design emphasizes functional living spaces tailored to the client's needs, with a focus on precision and clarity in the working drawings.</p>
-            </div>
-            
-            <div class="project-card">
-                <div class="project-title">Luxury Residence Design <span><a href="static/pdfs/MR.IFTHIKHAR HUSSAIN.pdf" target="_blank">View <i class="bi bi-arrow-up-right"></i></a></span></div>
-                <p>Comprehensive architectural design and visualization for a 1 Kanal luxury home on Adyala Road.<br>The project includes 3D views, ground floor (2,983 SFT) and mumty floor plans, elevations, sections, and a detailed schedule of openings. The design showcases a blend of modern aesthetics and practical functionality, developed using AutoCAD 2D and SketchUp for precise drafting and visualization.</p>
-            </div>
-        </div>
-        <div class="projects-grid mt-2">
-            <div class="project-card-2">
-                <div class="project-title mb-0 text-center">First Floor Lobby Details Plan & Elevations</div>
-                <div class="mt-1"><a class="project-link" href="static/pdfs/interior/First Floor Lobby Details Plan & Elevations.pdf" target="_blank">View <i class="bi bi-arrow-up-right"></i></a></div>
-            </div>
-            <div class="project-card-2">
-                <div class="project-title mb-0 text-center">Ground Floor- Dinning Room Details Plans & Elevations</div>
-                <div class="mt-1"><a class="project-link" href="static/pdfs/interior/Ground Floor- Dinning Room Details Plans & Elevations .pdf" target="_blank">View <i class="bi bi-arrow-up-right"></i></a></div>
-            </div>
-            <div class="project-card-2">
-                <div class="project-title mb-0 text-center">kids bedroom detail drawings</div>
-                <div class="mt-1"><a class="project-link" href="static/pdfs/interior/kids bedroom detail drawings.pdf" target="_blank">View <i class="bi bi-arrow-up-right"></i></a></div>
-            </div>
-        </div>
-    </section>
+/* =========================================================
+   Setup
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = matchMedia('(max-width: 760px)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const lowEnd = small || coarse || (navigator.hardwareConcurrency || 8) <= 4;
 
-    <!-- Contact -->
-    <section class="section" id="contact">
-        <h2 class="section-title">Get In Touch</h2>
-        <form class="contact-form" id="contact-form">
-            <div class="form-group">
-                <label for="name">Name</label>
-                <input type="text" id="name" name="name" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="phone">Phone</label>
-                <input type="text" id="phone" name="phone" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="message">Message</label>
-                <textarea id="message" name="message" rows="6" required></textarea>
-            </div>
-            
-            <button type="submit" class="submit-btn submit-button"><span class="submit-text">Send Message</span> <span class="validation-text" style="display: none;">Please enter your details</span></button>
-        </form>
-    </section>
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+root.classList.add('lock');
 
-    <footer class="footer">
-        <p>Made with <span style="color: red;">❤︎</span> & passion<br>at <a href="https://awesomesolutions.tech" target="_blank">Awesome Solutions</a> by <a href="https://talha.awesomesolutions.tech" target="_blank">Talha Khalid</a></p>
-    </footer>
+const PAPER = '#eeede9';
+const INK = '#171716';
+const SITE = 64;            // metres covered by the site drawing
+const FFL = 0.4;            // finished floor level (top of plinth)
+const H = 3.2;              // storey height
+const END = 6.4;            // intro length (s)
 
-    <script src="static/js/contact.js"></script>
-    <script src="static/js/script.js"></script>
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, s, d) => clamp((t - s) / d);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eOut = t => 1 - Math.pow(1 - t, 3);
+const eOutQuint = t => 1 - Math.pow(1 - t, 5);
+const eBack = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+/* Lenis smooth scroll — optional, page works without it */
+let lenis = null;
+import('https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs')
+  .then(m => {
+    lenis = new m.default({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+    if (!introDone) lenis.stop();
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const el = document.querySelector(a.getAttribute('href'));
+      if (el) { e.preventDefault(); lenis.scrollTo(el, { duration: 1.4 }); }
+    }));
+  })
+  .catch(() => {});
+
+/* =========================================================
+   Renderer / scene / camera
+   ========================================================= */
+const canvas = $('#scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  root.classList.add('no-webgl');
+}
+
+let introDone = false;
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lowEnd ? 1.5 : 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  build();
+} else {
+  finishUI();
+}
+
+function build() {
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAPER);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 400);
+
+/* Lights: soft sky + a low sun from front-right so facades read */
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d5cc, 1.45));
+const sun = new THREE.DirectionalLight(0xffffff, 2.25);
+sun.position.set(20, 22, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(lowEnd ? 1024 : 2048, lowEnd ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 70 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.035;
+sun.shadow.radius = 4;
+scene.add(sun);
+
+/* =========================================================
+   Site drawing: contours + drafting annotations (one canvas)
+   ========================================================= */
+function siteTexture(N) {
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  const k = N / SITE;
+  const X = x => (x + SITE / 2) * k, Z = z => (z + SITE / 2) * k, M = m => m * k;
+
+  g.fillStyle = PAPER; g.fillRect(0, 0, N, N);
+
+  // value noise terrain, flattened where the house sits
+  const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), cc = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return lerp(lerp(a, b, u), lerp(cc, d, u), v);
+  };
+  const raw = (x, z) => {
+    const s = 0.05;
+    const n = noise(x * s + 7.3, z * s + 2.1) * 1 + noise(x * s * 2.1 + 1.7, z * s * 2.1 + 9.2) * .45 + noise(x * s * 4.3, z * s * 4.3) * .18;
+    return n * 11 + x * 0.14 - z * 0.09;
+  };
+  const h0 = raw(0, 0);
+  const height = (x, z) => {
+    const d = Math.hypot(x / 13.5, z / 10.5);
+    return lerp(h0, raw(x, z), smooth(0.85, 1.7, d));
+  };
+
+  const G = lowEnd ? 120 : 180, step = SITE / G;
+  const f = new Float32Array((G + 1) * (G + 1));
+  let lo = Infinity, hi = -Infinity;
+  for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) {
+    const v = height(-SITE / 2 + i * step, -SITE / 2 + j * step);
+    f[j * (G + 1) + i] = v; lo = Math.min(lo, v); hi = Math.max(hi, v);
+  }
+  const T = [[], [3, 2], [2, 1], [3, 1], [0, 1], [3, 0, 2, 1], [0, 2], [3, 0], [3, 0], [0, 2], [0, 1, 3, 2], [0, 1], [3, 1], [2, 1], [3, 2], []];
+  const gap = 0.42;
+  g.lineJoin = 'round';
+  let li = 0;
+  for (let L = Math.ceil(lo / gap) * gap; L < hi; L += gap, li++) {
+    const major = li % 5 === 0;
+    g.strokeStyle = major ? 'rgba(23,23,22,.42)' : 'rgba(23,23,22,.22)';
+    g.lineWidth = (major ? 1.5 : 0.9) * N / 2048;
+    g.beginPath();
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+      const a = f[j * (G + 1) + i], b = f[j * (G + 1) + i + 1], cc = f[(j + 1) * (G + 1) + i + 1], d = f[(j + 1) * (G + 1) + i];
+      const ci = (a > L) << 3 | (b > L) << 2 | (cc > L) << 1 | (d > L);
+      const segs = T[ci]; if (!segs.length) continue;
+      const px = i * step * k, pz = j * step * k, s = step * k;
+      const pt = e => e === 0 ? [px + s * (L - a) / (b - a), pz]
+                   : e === 1 ? [px + s, pz + s * (L - b) / (cc - b)]
+                   : e === 2 ? [px + s * (L - d) / (cc - d), pz + s]
+                   :           [px, pz + s * (L - a) / (d - a)];
+      for (let q = 0; q < segs.length; q += 2) {
+        const p1 = pt(segs[q]), p2 = pt(segs[q + 1]);
+        g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]);
+      }
+    }
+    g.stroke();
+  }
+  // fade the contours into the paper
+  const rg = g.createRadialGradient(N / 2, N / 2, N * .26, N / 2, N / 2, N * .5);
+  rg.addColorStop(0, 'rgba(238,237,233,0)'); rg.addColorStop(1, 'rgba(238,237,233,1)');
+  g.fillStyle = rg; g.fillRect(0, 0, N, N);
+
+  // ---- drafting annotations ----
+  const font = (m, w = 400) => `${w} ${Math.round(M(m))}px Helvetica, Arial, sans-serif`;
+  g.fillStyle = INK; g.strokeStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const line = (x1, z1, x2, z2, w = .04, dash) => { g.lineWidth = M(w); g.setLineDash(dash ? dash.map(M) : []); g.beginPath(); g.moveTo(X(x1), Z(z1)); g.lineTo(X(x2), Z(z2)); g.stroke(); g.setLineDash([]); };
+  const bubble = (x, z, t) => { g.lineWidth = M(.05); g.fillStyle = PAPER; g.beginPath(); g.arc(X(x), Z(z), M(.62), 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; g.font = font(.62); g.fillText(t, X(x), Z(z) + M(.03)); };
+  const tick = (x, z) => line(x - .35, z + .35, x + .35, z - .35, .06);
+
+  // grid axes
+  const AX = [[-8, 'A'], [-3, 'B'], [7, 'C']], AZ = [[-3.5, '1'], [-1, '2'], [3.5, '3']];
+  AX.forEach(([x, t]) => { line(x, -11.4, x, 11, .03, [.5, .22, .08, .22]); bubble(x, -12.1, t); });
+  AZ.forEach(([z, t]) => { line(-15.8, z, 13, z, .03, [.5, .22, .08, .22]); bubble(-16.5, z, t); });
+  // dimension strings
+  line(-8.6, -10, 7.6, -10, .035); AX.forEach(([x]) => tick(x, -10));
+  g.font = font(.48); g.fillText('5.00', X(-5.5), Z(-10.5)); g.fillText('10.00', X(2), Z(-10.5));
+  line(-14.5, -4.1, -14.5, 4.1, .035); AZ.forEach(([z]) => tick(-14.5, z));
+  [[-2.25, '2.50'], [1.25, '4.50']].forEach(([z, t]) => { g.save(); g.translate(X(-15), Z(z)); g.rotate(-Math.PI / 2); g.fillText(t, 0, 0); g.restore(); });
+
+  // section markers
+  const section = (x, z, rot, t) => {
+    g.save(); g.translate(X(x), Z(z)); g.rotate(rot);
+    g.lineWidth = M(.07); g.beginPath(); g.moveTo(0, -M(1.6)); g.lineTo(0, -M(.62)); g.stroke();
+    g.beginPath(); g.moveTo(-M(.62), 0); g.lineTo(M(.62), 0); g.lineTo(0, -M(1.05)); g.closePath(); g.fillStyle = INK; g.fill();
+    g.fillStyle = PAPER; g.beginPath(); g.arc(0, 0, M(.5), 0, 7); g.fill(); g.lineWidth = M(.05); g.stroke();
+    g.rotate(-rot); g.fillStyle = INK; g.font = font(.5, 600); g.fillText(t, 0, M(.03)); g.restore();
+  };
+  section(1.5, -13.2, 0, 'A'); section(1.5, 12.2, Math.PI, 'A');
+  section(-18.6, 1.2, -Math.PI / 2, 'B'); section(15.8, 1.2, Math.PI / 2, 'B');
+
+  // north arrow
+  g.save(); g.translate(X(13.4), Z(-11.6)); g.lineWidth = M(.05);
+  g.beginPath(); g.arc(0, 0, M(1), 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(0, -M(1.3)); g.lineTo(M(.42), M(.6)); g.lineTo(0, M(.25)); g.closePath(); g.fillStyle = INK; g.fill();
+  g.font = font(.6, 600); g.fillText('N', 0, -M(1.9)); g.restore();
+
+  // title + legend
+  g.textAlign = 'left';
+  g.beginPath(); g.arc(X(-12.4), Z(13.9), M(.5), 0, 7); g.fill();
+  g.fillStyle = PAPER; g.font = font(.5, 700); g.textAlign = 'center'; g.fillText('0', X(-12.4), Z(13.93)); g.fillStyle = INK; g.textAlign = 'left';
+  g.font = font(.95, 700); g.fillText('GROUND FLOOR PLAN', X(-11.5), Z(13.95));
+  g.font = font(.45); g.fillStyle = 'rgba(23,23,22,.65)';
+  g.fillText('SCALE 1:100   ·   FFL +0.40   ·   SHEET A-101', X(-11.5), Z(15));
+  const legend = ['Living', 'Dining', 'Kitchen', 'Bedroom', 'Bath', 'Terrace', 'Pool'];
+  legend.forEach((t, i) => {
+    const col = i < 4 ? 0 : 1, row = i % 4, x = 3.5 + col * 5.2, z = 13.4 + row * .85;
+    g.fillStyle = INK; g.lineWidth = M(.035); g.beginPath(); g.arc(X(x), Z(z), M(.3), 0, 7); g.stroke();
+    g.font = font(.3); g.textAlign = 'center'; g.fillText(String(i + 1), X(x), Z(z) + M(.02));
+    g.textAlign = 'left'; g.font = font(.4); g.fillText(t, X(x + .6), Z(z) + M(.02));
+  });
+  return c;
+}
+
+const texN = lowEnd ? 1024 : 2048;
+const siteTex = new THREE.CanvasTexture(siteTexture(texN));
+siteTex.colorSpace = THREE.SRGBColorSpace;
+siteTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(SITE, SITE), new THREE.MeshBasicMaterial({ map: siteTex }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const shade = new THREE.Mesh(new THREE.PlaneGeometry(SITE, SITE), new THREE.ShadowMaterial({ opacity: .2, color: 0x2a2620 }));
+shade.rotation.x = -Math.PI / 2; shade.position.y = .002; shade.receiveShadow = true;
+scene.add(shade);
+
+/* =========================================================
+   Building — procedural, original design
+   ========================================================= */
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .92, metalness: 0, ...o });
+const mat = {
+  white: std(0xf5f4f0),
+  poche: std(0x1b1b1a, { roughness: 1 }),
+  plinth: std(0xe9e7e1),
+  furn: std(0xd8d5ce),
+  rug: std(0xcfcac0),
+  dark: std(0x2a2a29, { roughness: .55 }),
+  wood: std(0xbf946a, { roughness: .8 }),
+  glass: std(0xa9bcc4, { roughness: .08, metalness: .25, transparent: true, opacity: .34, depthWrite: false }),
+  tint: std(0x39434a, { roughness: .12, metalness: .45 }),
+  water: std(0x9fb6be, { roughness: .12, metalness: .15 }),
+  tree: std(0xdde2d5, { flatShading: true }),
+};
+const wallMats = [mat.white, mat.white, mat.poche, mat.white, mat.white, mat.white];
+const glassMats = [mat.glass, mat.glass, mat.dark, mat.glass, mat.glass, mat.glass];
+
+const house = new THREE.Group();
+scene.add(house);
+const anim = [];   // every animated piece
+
+function mesh(geo, m, cast = true, recv = true) {
+  const o = new THREE.Mesh(geo, m); o.castShadow = cast; o.receiveShadow = recv; house.add(o); return o;
+}
+function block(x1, x2, z1, z2, y1, y2, m, cast = true) {
+  const o = mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1), m, cast, cast);
+  o.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); return o;
+}
+/* Axis-aligned wall that is "drawn" along its length, then extruded */
+function wall(x1, z1, x2, z2, { t = .25, h = H, y = FFL, mats = wallMats, kind = 'wall' } = {}) {
+  const alongX = z1 === z2;
+  const a = Math.min(alongX ? x1 : z1, alongX ? x2 : z2) - t / 2;
+  const len = Math.abs(alongX ? x2 - x1 : z2 - z1) + t;
+  const geo = alongX ? new THREE.BoxGeometry(len, h, t) : new THREE.BoxGeometry(t, h, len);
+  geo.translate(alongX ? len / 2 : 0, h / 2, alongX ? 0 : len / 2);
+  const o = mesh(geo, mats);
+  o.position.set(alongX ? a : x1, y, alongX ? z1 : a);
+  anim.push({ o, kind, axis: alongX ? 'x' : 'z', cx: alongX ? a + len / 2 : x1, cz: alongX ? z1 : a + len / 2 });
+  return o;
+}
+function glazing(x1, z1, x2, z2, bay = 1.8) {
+  wall(x1, z1, x2, z2, { t: .05, mats: glassMats, kind: 'glass' });
+  const alongX = z1 === z2, L = Math.abs(alongX ? x2 - x1 : z2 - z1), n = Math.max(1, Math.round(L / bay));
+  for (let i = 1; i < n; i++) {
+    const p = (alongX ? Math.min(x1, x2) : Math.min(z1, z2)) + L * i / n;
+    alongX ? wall(p - .03, z1, p + .03, z1, { t: .1, mats: mat.dark }) : wall(x1, p - .03, x1, p + .03, { t: .1, mats: mat.dark });
+  }
+}
+function furniture(x1, x2, z1, z2, h, m = mat.furn) {
+  const geo = new THREE.BoxGeometry(x2 - x1, h, z2 - z1); geo.translate(0, h / 2, 0);
+  const o = mesh(geo, m, false);
+  o.position.set((x1 + x2) / 2, FFL, (z1 + z2) / 2);
+  anim.push({ o, kind: 'furn', cx: o.position.x, cz: o.position.z });
+}
+
+// --- static base: plinth, steps, deck, pool
+block(-9, 8.6, -6, 6, 0, FFL, mat.plinth);
+block(-2.2, 1.2, 6, 6.42, 0, .27, mat.plinth);
+block(-2.2, 1.2, 6.42, 6.84, 0, .135, mat.plinth);
+block(-2.7, 4.3, -6, -3.65, FFL, FFL + .03, mat.wood, false);
+block(1.2, 7.9, 6.9, 10.1, 0, .14, mat.white);
+block(1.45, 7.65, 7.15, 9.85, .14, .145, mat.water, false);
+
+// --- main volume (living / dining / kitchen)
+wall(-3, 3.5, -1.6, 3.5); glazing(-1.6, 3.5, 5.6, 3.5); wall(5.6, 3.5, 7, 3.5);
+wall(-3, -3.5, -0.2, -3.5); glazing(-0.2, -3.5, 4.2, -3.5, 1.5); wall(4.2, -3.5, 7, -3.5);
+wall(7, -3.5, 7, -1.2); glazing(7, -1.2, 7, 1.6, 1.4); wall(7, 1.6, 7, 3.5);
+wall(-3, -1, -3, 1.1); wall(-3, 2.1, -3, 3.5);
+wall(-3, -3.5, -3, -1);
+// --- bedroom wing
+wall(-8, 3.5, -7.2, 3.5); glazing(-7.2, 3.5, -3.9, 3.5, 1.65); wall(-3.9, 3.5, -3, 3.5);
+wall(-8, -1, -3, -1); wall(-8, -1, -8, 3.5);
+wall(-8, .7, -5.9, .7, { t: .12 }); wall(-5.1, .7, -3, .7, { t: .12 });
+// --- low landscape wall
+wall(-15, 4.9, -9.6, 4.9, { t: .3, h: 1.1, y: 0 });
+wall(9.4, 10.9, 9.4, 3, { t: .3, h: .7, y: 0 });
+
+// --- monolithic stair to the roof (right side)
+const stairMats = [mat.white, mat.white, mat.rug, mat.white, mat.white, mat.white];
+const steps = 18, rise = (H + .3) / steps, run = 6.2 / steps;
+for (let i = 0; i < steps; i++) {
+  const z = 3.1 - (i + 1) * run;
+  wall(7.65, z + .01, 8.5, z + .01, { t: run - .03, h: rise * (i + 1), kind: 'stair', mats: stairMats });
+}
+
+// --- furniture
+furniture(-2.3, .5, 2.15, 2.95, .42);       // sofa
+furniture(-2.3, -1.5, .5, 2.15, .42);       // sofa return
+furniture(-2.5, 1.3, -.3, 3.1, .015, mat.rug);
+furniture(-.6, .6, .6, 1.5, .34);           // coffee table
+furniture(1.6, 3.6, -1.6, -.6, .75);        // dining
+[1.9, 2.6, 3.3].forEach(x => { furniture(x - .2, x + .2, -2.05, -1.7, .45); furniture(x - .2, x + .2, -.5, -.15, .45); });
+furniture(4.3, 6.85, -3.37, -2.75, .9);     // counter
+furniture(4.4, 6.4, .1, 1.1, .9);           // island
+furniture(-6.9, -5, 1.2, 3.25, .5);         // bed
+furniture(-7.85, -6.4, -.85, -.1, .55);     // tub
+
+// --- roofs + studio box (drop in last)
+const drops = [];
+function dropGroup(build) {
+  const g = new THREE.Group(); house.add(g);
+  const prev = house; build((...a) => { const o = block(...a); prev.remove(o); g.add(o); o.material = o.material.clone(); return o; });
+  drops.push(g); return g;
+}
+dropGroup(b => b(-3.45, 7.45, -3.95, 3.95, FFL + H, FFL + H + .3, mat.white));
+dropGroup(b => b(-8.35, -3.45, -1.35, 3.95, FFL + H, FFL + H + .3, mat.white));
+const yU = FFL + H + .3;
+dropGroup(b => {
+  b(-9.6, -.4, -1.4, 4.5, yU, yU + 3, mat.white);
+  b(-8.9, -1.1, 4.5, 4.53, yU + .75, yU + 2.35, mat.tint, false);
+  b(-9.63, -9.6, -.7, 3.8, yU + .4, yU + 2.7, mat.tint, false);
+  b(-.4, -.37, .2, 3.2, yU + .3, yU + 2.7, mat.tint, false);
+});
+// framed window box on the wing
+dropGroup(b => {
+  b(-7.4, -3.7, 3.5, 4.15, FFL + H - .22, FFL + H, mat.dark);
+  b(-7.4, -7.22, 3.5, 4.15, FFL, FFL + H, mat.dark);
+  b(-3.88, -3.7, 3.5, 4.15, FFL, FFL + H, mat.dark);
+});
+
+// --- pergola over rear terrace
+const pergola = [];
+[[-2.55, -5.75], [4.15, -5.75]].forEach(([x, z]) => pergola.push(block(x - .08, x + .08, z - .08, z + .08, FFL, FFL + H, mat.dark)));
+for (let x = -2.4; x <= 4.05; x += .43) {
+  const geo = new THREE.BoxGeometry(.08, .16, 1.95); geo.translate(0, 0, -.975);
+  const o = mesh(geo, mat.wood); o.position.set(x, FFL + H - .08, -3.95); pergola.push(o);
+}
+pergola.forEach(o => { o.visible = false; });
+
+// --- model trees
+const trees = [];
+const trunkG = new THREE.CylinderGeometry(.09, .13, 2.6, 6); trunkG.translate(0, 1.3, 0);
+[[-13.2, -3.4, 1.7], [11.8, -7, 2], [13.8, 2.2, 1.5], [-12.6, 9, 1.6], [-6.4, 10.6, 1.25], [-4, -9.6, 1.7]].forEach(([x, z, r], i) => {
+  const t = new THREE.Group();
+  const tr = new THREE.Mesh(trunkG, mat.dark); tr.castShadow = true;
+  const cg = new THREE.IcosahedronGeometry(r, 1); cg.translate(0, 2.4 + r * .8, 0);
+  const cn = new THREE.Mesh(cg, mat.tree); cn.castShadow = cn.receiveShadow = true;
+  t.add(tr, cn); t.position.set(x, 0, z); t.rotation.y = i * 1.3; t.scale.setScalar(0); t.visible = false;
+  scene.add(t); trees.push(t);
+});
+
+/* Timings: walls draw in a sweep, then extrude outward from the centre */
+const minS = Math.min(...anim.map(a => a.cx + a.cz)), maxS = Math.max(...anim.map(a => a.cx + a.cz));
+anim.forEach((a, i) => {
+  const sweep = (a.cx + a.cz - minS) / (maxS - minS);
+  const radial = clamp(Math.hypot(a.cx - 0, a.cz) / 15);
+  a.draw = a.kind === 'furn' ? 1.05 + sweep * .55 : a.kind === 'stair' ? .7 + sweep * .4 : .12 + sweep * 1.05;
+  a.rise = (a.kind === 'stair' ? 2.35 : 1.95) + radial * .85 + (a.kind === 'stair' ? i % steps * .015 : 0);
+});
+
+/* =========================================================
+   Room tags (HTML) projected from 3D during the plan phase
+   ========================================================= */
+const tagWrap = $('#tags');
+const tagData = [['Living', -.8, 1.6], ['Dining', 2.6, -2.5], ['Kitchen', 5.6, -1.4], ['Bedroom', -5.4, 2.2], ['Bath', -5.2, -.15], ['Terrace', 1, -4.85], ['Pool', 4.55, 8.5]];
+const tags = tagData.map(([name, x, z], i) => {
+  const el = document.createElement('div'); el.className = 'tag';
+  el.innerHTML = `<i>${i + 1}</i><span>${name}</span>`; tagWrap.appendChild(el);
+  return { el, v: new THREE.Vector3(x, FFL + .05, z), at: 1.15 + i * .07 };
+});
+const tmp = new THREE.Vector3();
+
+/* =========================================================
+   Camera path
+   ========================================================= */
+let W = 1, Hh = 1, aspect = 1, R_PLAN = 60, R_END = 34, SHIFT = 0;
+const PHI_END = 1.15, THETA_END = 0.62;
+const planTarget = new THREE.Vector3(-.6, 0, 1.4), endTarget = new THREE.Vector3(-.7, 2.4, .6);
+const cam = { phi: 1e-4, theta: 0, r: 60, tx: 0, ty: 0, tz: 0, shift: 0 };
+const live = { ...cam };
+
+function resize() {
+  W = innerWidth; Hh = innerHeight; aspect = W / Hh;
+  renderer.setSize(W, Hh, false);
+  camera.aspect = aspect;
+  const f = 2 * Math.tan(THREE.MathUtils.degToRad(15));     // visible height per metre of distance
+  const portrait = aspect < .9;
+  R_PLAN = Math.max(33 / f, (portrait ? 23 : 37) / (f * aspect));
+  R_END = Math.max(25 / f, (portrait ? 24 : 34) / (f * aspect)) * (portrait ? 1.02 : 1.22);
+  SHIFT = portrait ? .16 : aspect > 1.15 ? .17 : .06;          // push the model right, leaving room for copy
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+function applyCamera(c) {
+  const s = Math.sin(c.phi);
+  camera.position.set(c.tx + c.r * s * Math.sin(c.theta), c.ty + c.r * Math.cos(c.phi), c.tz + c.r * s * Math.cos(c.theta));
+  camera.lookAt(c.tx, c.ty, c.tz);
+  const portrait = aspect < .9;
+  if (c.shift > 0.001) camera.setViewOffset(W, Hh, portrait ? 0 : -c.shift * W, portrait ? c.shift * Hh : 0, W, Hh);
+  else camera.clearViewOffset();
+}
+
+/* =========================================================
+   Timeline — a pure function of time, so "skip" just jumps to END
+   ========================================================= */
+const ui = { bar: $('#bar'), pct: $('#pct'), steps: document.querySelectorAll('.steps span'), loader: $('#loader'), draw: $('#tb-draw'), sheet: $('#tb-sheet') };
+let lastStep = -1;
+
+function timeline(t) {
+  for (const a of anim) {
+    const d = eOut(prog(t, a.draw, a.kind === 'furn' ? .45 : .6));
+    const r = eInOut(prog(t, a.rise, 1.05));
+    const o = a.o;
+    o.visible = d > .001;
+    if (a.kind === 'furn') { const s = eBack(prog(t, a.draw, .5)); o.scale.set(s, 1, s); continue; }
+    o.scale[a.axis] = Math.max(d, 1e-4);
+    o.scale.y = lerp(.016, 1, r);
+  }
+  mat.glass.opacity = lerp(.12, .34, prog(t, 2.6, 1.2));
+
+  drops.forEach((g, i) => {
+    const p = prog(t, 3.95 + i * .32, 1.05), e = eOutQuint(p);
+    g.visible = p > 0; g.position.y = (1 - e) * 6;
+    g.children.forEach(m => { m.material.transparent = p < 1; m.material.opacity = clamp(p * 1.7); });
+  });
+  pergola.forEach((o, i) => {
+    const p = eOut(prog(t, 4.7 + i * .035, .55)); o.visible = p > 0;
+    if (i < 2) o.scale.y = Math.max(p, 1e-4); else o.scale.z = Math.max(p, 1e-4);
+  });
+  trees.forEach((tr, i) => { const p = prog(t, 3.7 + i * .12, .8); tr.visible = p > 0; tr.scale.setScalar(Math.max(eBack(p), 1e-4)); });
+
+  // camera: plan (top) -> rotate down to a front three-quarter elevation
+  const c = eInOut(prog(t, 2.05, 4.1));
+  cam.phi = lerp(1e-4, PHI_END, c);
+  cam.theta = lerp(0, THETA_END, eInOut(prog(t, 2.3, 3.9)));
+  cam.r = lerp(R_PLAN, R_END, c);
+  cam.tx = lerp(planTarget.x, endTarget.x, c); cam.ty = lerp(planTarget.y, endTarget.y, c); cam.tz = lerp(planTarget.z, endTarget.z, c);
+  cam.shift = SHIFT * eInOut(prog(t, 4.2, 2));
+  Object.assign(live, cam);
+  applyCamera(cam);
+
+  // tags
+  const tagFade = 1 - smooth(1.85, 2.35, t);
+  for (const g of tags) {
+    const a = smooth(g.at, g.at + .35, t) * tagFade;
+    if (a <= 0) { g.el.style.opacity = 0; continue; }
+    tmp.copy(g.v).project(camera);
+    g.el.style.transform = `translate(${(tmp.x * .5 + .5) * W - 9}px, ${(-tmp.y * .5 + .5) * Hh - 9}px)`;
+    g.el.style.opacity = a;
+  }
+
+  // loader
+  const pr = clamp(t / (END - .2));
+  ui.bar.style.transform = `scaleX(${pr})`;
+  ui.pct.textContent = String(Math.round(pr * 100)).padStart(3, '0') + ' %';
+  const st = t < 1.95 ? 0 : t < 3.9 ? 1 : 2;
+  if (st !== lastStep) {
+    lastStep = st;
+    ui.steps.forEach((s, i) => s.classList.toggle('on', i <= st));
+    ui.draw.textContent = ['Ground floor plan', 'Massing — extrusion', 'Front elevation · 3D'][st];
+    ui.sheet.textContent = ['A-101', 'A-201', 'A-301'][st];
+  }
+}
+
+/* =========================================================
+   Loop — renders only when something changes
+   ========================================================= */
+let t0 = performance.now(), dirty = true, onScreen = true, track = $('#track');
+let mx = 0, my = 0, trackTop = 0, trackLen = 1;
+const measure = () => { trackTop = track.offsetTop; trackLen = Math.max(1, track.offsetHeight - innerHeight); };
+
+addEventListener('resize', () => { resize(); measure(); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / Hh * 2 - 1; } }, { passive: true });
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe($('#hero'));
+document.addEventListener('visibilitychange', () => { dirty = true; });
+$('#skip').addEventListener('click', () => { t0 = performance.now() - END * 1000; });
+
+resize(); measure();
+if (reduced) t0 -= END * 1000;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (lenis) lenis.raf(now);
+  if (!onScreen || document.hidden) return;
+
+  if (!introDone) {
+    const t = (now - t0) / 1000;
+    timeline(Math.min(t, END));
+    renderer.render(scene, camera);
+    if (t >= END) finishIntro();
+    return;
+  }
+
+  // after the intro: scroll orbits the model, mouse adds a little parallax
+  const y = lenis ? lenis.scroll : scrollY;
+  const sp = eInOut(clamp((y - trackTop) / trackLen));
+  document.body.classList.toggle('scrolled', y > 40);
+  cam.theta = THETA_END - sp * 1.2 + mx * .05;
+  cam.phi = PHI_END - sp * .14 + my * .025;
+  cam.r = R_END * (1 - sp * .06);
+  cam.shift = SHIFT;
+  const k = .085;
+  let moved = 0;
+  for (const key of ['phi', 'theta', 'r', 'shift']) { const d = cam[key] - live[key]; live[key] += d * k; moved += Math.abs(d); }
+  if (moved > 1e-4 || dirty) {
+    applyCamera(live);
+    renderer.render(scene, camera);
+    dirty = false;
+  }
+}
+
+function finishIntro() {
+  introDone = true;
+  timeline(END);
+  // the model is now static: freeze shadow maps, drop transparency on finished pieces
+  drops.forEach(g => g.children.forEach(m => { m.material.transparent = false; m.material.opacity = 1; m.material.needsUpdate = true; }));
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  tags.forEach(g => g.el.remove());
+  dirty = true;
+  finishUI();
+}
+
+if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame);
+window.__timeline = t => { timeline(t); renderer.render(scene, camera); };   // handy for debugging
+}
+
+function finishUI() {
+  introDone = true;
+  document.body.classList.add('ready');
+  $('#loader').classList.add('out');
+  root.classList.remove('lock');
+  if (lenis) lenis.start();
+}
+</script>
 </body>
 </html>
