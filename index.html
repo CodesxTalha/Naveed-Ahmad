@@ -160,9 +160,8 @@
   /* services */
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none}
   .card{display:flex;flex-direction:column;padding:clamp(16px,1.5vw,24px);border-radius:14px;background:var(--surface)}
-  .card__art{aspect-ratio:16/6;margin-bottom:clamp(16px,1.6vw,24px);border-radius:8px;background:var(--bg);display:grid;place-items:center}
-  .card__art svg{width:clamp(64px,6vw,104px);height:auto;aspect-ratio:1;fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-  .card__art .thin{stroke:var(--muted);stroke-width:.8}
+  .card__art{aspect-ratio:16/9;margin-bottom:clamp(16px,1.6vw,24px);border-radius:8px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  .card__art img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
   .card__head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
   .card__title{font-size:clamp(17px,1.35vw,22px);font-weight:500;letter-spacing:-.025em}
   .card__num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -323,8 +322,6 @@
     .stat span{text-align:right}
     .roles .tag{display:none}
     .dark__art{display:none}
-    .card__art{height:76px}
-    .card__art svg{width:60px;height:60px}
   }
   @media (max-width: 700px){ .intro__in{grid-template-columns:1fr;row-gap:14px;justify-items:center;text-align:center} .intro__side{justify-self:center;width:100%} .intro p{text-wrap:balance} .intro .actions{justify-content:center} .intro h1{font-size:10vw} .intro p{font-size:16px} }
   @media (prefers-reduced-motion: reduce){
@@ -409,32 +406,32 @@
     <header class="head rv"><h2 class="title"><span class="muted">What I</span> draw.</h2></header>
     <ul class="cards">
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M12 14h52v48H12z"/><path d="M12 38h22M44 38h20M34 14v14M34 38v24M50 38v24"/><path class="thin" d="M34 28a10 10 0 0 1 10 10"/><path class="thin" d="M8 10v4M68 10v4M8 12h60"/></svg></div>
+        <div class="card__art"><img src="assets/services/floor-plans-960.webp" srcset="assets/services/floor-plans-560.webp 560w, assets/services/floor-plans-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Ground floor plan detail" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Floor plans</h3><span class="card__num">01</span></div>
         <p class="card__desc">Measured, dimensioned layouts for new houses, extensions and renovations.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M8 60h60"/><path d="M14 60V30h26v30M40 60V40h22v20M10 30h34M36 40h30"/><path d="M20 38h8v10h-8zM46 46h10v6H46zM26 60V52h8v8"/><path class="thin" d="M70 30v30M68 30h4M68 60h4"/></svg></div>
+        <div class="card__art"><img src="assets/services/elevations-960.webp" srcset="assets/services/elevations-560.webp 560w, assets/services/elevations-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Wall elevation with panelling and TV wall" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Elevations &amp; sections</h3><span class="card__num">02</span></div>
         <p class="card__desc">Facades, levels and heights drawn to read clearly on site.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 10h30l10 10v46H20z"/><path d="M50 10v10h10"/><path class="thin" d="M27 30h26M27 37h26M27 44h18"/><path d="M27 54h10v6H27z"/><path d="M42 57l3 3 6-7"/></svg></div>
+        <div class="card__art"><img src="assets/services/submission-960.webp" srcset="assets/services/submission-560.webp 560w, assets/services/submission-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="First floor plan sheet" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Submission drawings</h3><span class="card__num">03</span></div>
         <p class="card__desc">Complete, tidy sets prepared for authority approval.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M12 18h52M12 18v40M64 18v40M12 58h52"/><path d="M12 40h20v18M32 40l10-10h22"/><path class="thin" d="M16 22l8 8M22 22l8 8M28 22l8 8M16 28l8 8M16 34l4 4"/><circle cx="48" cy="48" r="5"/><path class="thin" d="M53 48h8"/></svg></div>
+        <div class="card__art"><img src="assets/services/working-960.webp" srcset="assets/services/working-560.webp 560w, assets/services/working-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Wardrobe joinery elevation with specifications" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Working drawings</h3><span class="card__num">04</span></div>
         <p class="card__desc">Construction details and schedules a contractor can build from.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M10 12h56v52H10z"/><path d="M18 20h24v10H18z"/><path d="M18 30h4v4M38 30h4v4"/><circle cx="52" cy="48" r="7"/><path d="M48 36h8M48 60h8M40 44v8M64 44v8"/><path class="thin" d="M18 46h16v12H18zM18 50h16"/></svg></div>
+        <div class="card__art"><img src="assets/services/interior-960.webp" srcset="assets/services/interior-560.webp 560w, assets/services/interior-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Bath layout plan" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Interior drawings</h3><span class="card__num">05</span></div>
         <p class="card__desc">Furniture layouts, ceiling plans, joinery and room detail sheets.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M38 12l24 12v26L38 62 14 50V24z"/><path d="M14 24l24 12 24-12M38 36v26"/><path class="thin" d="M26 30v26M50 30v26M26 18l24 12"/></svg></div>
+        <div class="card__art"><img src="assets/services/3d-models-960.webp" srcset="assets/services/3d-models-560.webp 560w, assets/services/3d-models-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="3D view of a drawing and dining room" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">3D models</h3><span class="card__num">06</span></div>
         <p class="card__desc">SketchUp massing and interiors to see the space before it's built.</p>
       </li>
