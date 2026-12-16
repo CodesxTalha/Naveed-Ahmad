@@ -1177,202 +1177,236 @@ async function build(renderer) {
     go(tries);
   });
   {
-    // ground beyond the plot: real grass, fading softly into the page; a paved footpath along the front
-    const load = (url, rep) => loadTex(url).then(t => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); } return t; });
-    const fadeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
-    const [lawnT, pavT, lawnPlotT, pavPlotT] = await Promise.all([
-      load('assets/lawn.jpg', [17, 19]), load('assets/paving.jpg', [34, 1.1]), load('assets/lawn.jpg', [2.2, 1.5]), load('assets/paving.jpg', [3.2, 3]),
-    ]);
-    const GX0 = -34, GZ0 = -40, GW = 68, GH = 76;
-    const groundA = fadeTex(256, 256, (g, w, h) => {
-      const im = g.createImageData(w, h);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const v = Math.round(255 * Math.min(1, meadow(GX0 + (i + .5) / w * GW, GZ0 + (j + .5) / h * GH) * 1.15));
-        const o = (j * w + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255;
+    /* ---- the surroundings, drawn in pencil on the page: the house stays rendered, everything around it is a drawing ----
+       Trees, ground, setting-out lines and hills are canvas drawings made once at load; the trees draw themselves in from the ground up. */
+    const PAPER = '#f0f0ee', INK = a => `rgba(52,52,48,${a})`;
+    const sr = rng(7);
+    // a pencil stroke: a slightly wandering line, laid twice with a small offset, the way a hand goes over a line
+    const stroke = (g, pts, w = 1, a = 0.5, wob = 0.7, passes = 2) => {
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let k = 0; k < passes; k++) {
+        g.beginPath();
+        pts.forEach(([x, y], i) => { const jx = (sr() - .5) * wob, jy = (sr() - .5) * wob; i ? g.lineTo(x + jx, y + jy) : g.moveTo(x + jx, y + jy); });
+        g.lineWidth = w * (k ? 0.65 : 1); g.strokeStyle = INK(a * (k ? 0.5 : 1)); g.stroke();
       }
-      g.putImageData(im, 0, 0);
-    });
-    const gm = new THREE.MeshLambertMaterial({ map: lawnT, alphaMap: groundA, color: 0xc9cfba, transparent: true, opacity: 0, depthWrite: false });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), gm);
-    ground.rotation.x = -Math.PI / 2; ground.position.set(GX0 + GW / 2, -0.006, GZ0 + GH / 2); ground.receiveShadow = true; ground.renderOrder = -1;
-    scene.add(ground); env.fade.push([gm, 1]);
-    const pathA = fadeTex(256, 4, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, '#000'); gr.addColorStop(0.25, '#fff'); gr.addColorStop(0.75, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-    const pm = new THREE.MeshLambertMaterial({ map: pavT, alphaMap: pathA, transparent: true, opacity: 0, depthWrite: false });
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(60, 2.2), pm);
-    path.rotation.x = -Math.PI / 2; path.position.set(0, 0.0, 7.3); path.receiveShadow = true;
-    path.visible = false;
-    // inside the plot: lawn and driveway laid over the drawing once the house has landed
-    const lay = (x1, z1, x2, z2, map, y, tint) => {
-      const m = new THREE.MeshLambertMaterial({ map, color: tint, transparent: true, opacity: 0, depthWrite: false });
-      const me = new THREE.Mesh(new THREE.PlaneGeometry(x2 - x1, z2 - z1), m);
-      me.rotation.x = -Math.PI / 2; me.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); me.receiveShadow = true; me.renderOrder = 3;
-      scene.add(me); env.fade.push([m, 1]);
     };
-    if (lawnPlotT) { const t = lawnPlotT.clone(); t.needsUpdate = true; t.repeat.set(4.4, 3); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
-    if (pavPlotT) lay(1.4, 0.0, PLOT.x2 - 0.12, PLOT.y2, pavPlotT, 0.012, 0xffffff);
+    const broken = (g, pts, w, a) => {
+      let i = 0;
+      while (i < pts.length - 1) { const n = 14 + Math.floor(sr() * 40); stroke(g, pts.slice(i, i + n + 1), w * (0.8 + sr() * 0.4), a * (0.75 + sr() * 0.25), 1.1); i += n + (sr() < 0.45 ? 2 + Math.floor(sr() * 3) : 0); }
+    };
+    const line = (g, x1, y1, x2, y2, w = 1, a = 0.5, wob = 0.9, passes = 2) => {
+      const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 22)), pts = [];
+      for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]);
+      stroke(g, pts, w, a, wob, passes);
+    };
+    // parallel hatching inside the current clip, across a box
+    const hatch = (g, bx, by, bw, bh, gap, ang, a, w = 1) => {
+      const c = Math.cos(ang), s = Math.sin(ang), R = Math.hypot(bw, bh) * 0.6, mx = bx + bw / 2, my = by + bh / 2;
+      for (let d = -R; d < R; d += gap * (0.75 + sr() * 0.5))
+        line(g, mx - c * R - s * d, my - s * R + c * d, mx + c * R - s * d, my + s * R + c * d, w * (0.8 + sr() * 0.4), a * (0.6 + sr() * 0.4), 0.8, 1);
+    };
+    const pathOf = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    const ell = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); };
+
+    // ---------- trees ----------
+    const KINDS = {
+      round: { cy: 0.35, rx: 0.4, ry: 0.27, fork: 0.6, lobes: 26, br: 4 },
+      tall:  { cy: 0.4, rx: 0.21, ry: 0.37, fork: 0.84, lobes: 22, br: 2 },
+      pine:  { cy: 0.19, rx: 0.47, ry: 0.13, fork: 0.5, lobes: 30, br: 3 },
+    };
+    function drawTree(kind, seed) {
+      const W = 640, H = 800, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'), r = rng(seed), K = KINDS[kind];
+      const cx = W * 0.5 + (r() - .5) * 40, cy = H * K.cy, rx = W * K.rx, ry = H * K.ry;
+      // crown: an irregular, scalloped outline
+      const ph = [r() * 6, r() * 6, r() * 6], out = [];
+      for (let i = 0; i <= 320; i++) {
+        const t = i / 320 * Math.PI * 2;
+        const wob = 1 + 0.1 * Math.sin(3 * t + ph[0]) + 0.06 * Math.sin(5 * t + ph[1]) + 0.04 * Math.sin(9 * t + ph[2]);
+        const lobe = (0.045 + 0.04 * Math.sin(4 * t + ph[2])) * Math.abs(Math.sin(t * K.lobes / 2 + ph[0] + 0.6 * Math.sin(7 * t)));
+        out.push([cx + Math.cos(t) * rx * (wob + lobe), cy + Math.sin(t) * ry * (wob + lobe)]);
+      }
+      // trunk: two tapering edges with a gentle sway, then limbs into the crown
+      const bx = W * 0.5 + (r() - .5) * 20, fx = cx + (r() - .5) * rx * 0.25, fy = H * K.fork;
+      const edge = (s, w0, w1, x0, y0, x1, y1, sway) => {
+        const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12, w = w0 + (w1 - w0) * t;
+          pts.push([x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * sway + s * w, y0 + (y1 - y0) * t]); } return pts; };
+      const limb = (x0, y0, x1, y1, w0, w1, sway, a = 0.8) => {
+        const L = edge(-1, w0, w1, x0, y0, x1, y1, sway), R = edge(1, w0, w1, x0, y0, x1, y1, sway);
+        g.fillStyle = PAPER; pathOf(g, [...L, ...R.reverse()]); g.fill();
+        stroke(g, L, 1.6, a); stroke(g, R.reverse(), 1.6, a);
+        for (let i = 2; i < 11; i += 2) { const [x, y] = R[i]; line(g, x - 2, y, x - 2 - w0 * 0.8, y + 6, 1, 0.3, 0.5, 1); }   // bark shading, shadow side
+      };
+      const sway = (r() - .5) * 26;
+      limb(bx, H - 6, fx, fy, W * 0.021, W * 0.013, sway);
+      const tips = [];
+      for (let i = 0; i < K.br; i++) {
+        const tx = cx + ((i + .5) / K.br - .5) * rx * 1.15 + (r() - .5) * 30, ty = cy + ry * (0.05 + r() * 0.3);
+        tips.push([tx, ty]); limb(fx, fy + 4, tx, ty, W * 0.011, W * 0.004, (r() - .5) * 30, 0.7);
+      }
+      // the leaf mass, paper-filled so it sits in front of what is behind it
+      g.fillStyle = PAPER; pathOf(g, out); g.fill();
+      // limbs show through the open underside of the crown
+      g.save(); g.beginPath(); g.rect(0, cy + ry * 0.55, W, H); g.clip();
+      for (const [tx, ty] of tips) line(g, fx, fy, tx, ty, 1.3, 0.45, 1.2);
+      g.restore();
+      g.save(); pathOf(g, out); g.clip();
+      // shading: hatching on the side away from the sun (sun from the upper left), cross-hatched deeper at the bottom
+      g.save(); ell(g, cx + rx * 0.38, cy + ry * 0.42, rx * 0.95, ry * 0.8); g.clip();
+      hatch(g, cx - rx, cy - ry, rx * 2.2, ry * 2.2, kind === 'tall' ? 6.5 : 7, kind === 'tall' ? -1.25 : -1.05, 0.5, 1);
+      g.restore();
+      g.save(); ell(g, cx + rx * 0.4, cy + ry * 0.78, rx * 0.62, ry * 0.42); g.clip();
+      hatch(g, cx - rx, cy - ry, rx * 2.2, ry * 2.2, 8, 0.55, 0.42, 1);
+      g.restore();
+      // leaf masses inside the crown: scalloped arcs, mostly on their lower sides
+      for (let i = 0; i < (kind === 'pine' ? 9 : 8); i++) {
+        const ax = cx + (r() - .5) * rx * 1.3, ay = cy + (r() - .4) * ry * 1.1, ar = Math.min(rx, ry * 1.4) * (0.22 + r() * 0.12), pts = [];
+        for (let j = 0; j <= 30; j++) { const t = 0.1 * Math.PI + j / 30 * 0.85 * Math.PI, l = 1 + 0.08 * Math.abs(Math.sin(t * 6));
+          pts.push([ax + Math.cos(t) * ar * l, ay + Math.sin(t) * ar * 0.75 * l]); }
+        broken(g, pts, 1.2, 0.42);
+      }
+      g.restore();
+      broken(g, out, 1.9, 0.78);
+      // leaf clumps along the edge: small arcs just inside the outline, heavier on the shaded side
+      for (let i = 0; i < out.length - 1; i += 5 + Math.floor(r() * 6)) {
+        const [x, y] = out[i], dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) || 1, k = 6 + r() * 9;
+        const ux = dx / d, uy = dy / d, mx = x + ux * (k + 3), my = y + uy * (k + 3), a0 = Math.atan2(-uy, -ux), pts = [];
+        for (let j = 0; j <= 8; j++) { const t = a0 - 1.2 + j / 8 * 2.4; pts.push([mx + Math.cos(t) * k, my + Math.sin(t) * k * 0.8]); }
+        const shade = (x - cx) / rx + (y - cy) / ry > 0.2;
+        stroke(g, pts, 1, shade ? 0.5 : 0.3, 0.5, 1);
+      }
+      // where it meets the ground: a short ground line and a few tufts
+      line(g, bx - 60, H - 5, bx + 70, H - 5, 1.2, 0.4, 0.8);
+      for (let i = 0; i < 9; i++) { const x = bx + (r() - .5) * 120; for (let k = -1; k <= 1; k++) line(g, x, H - 5, x + k * 5 + (r() - .5) * 3, H - 14 - r() * 10, 1, 0.45, 0.4, 1); }
+      const t = new THREE.CanvasTexture(c); t.anisotropy = aniso; return t;
+    }
+    function drawHedge(seed) {
+      const W = 1400, H = 170, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'), r = rng(seed), top = [];
+      for (let i = 0; i <= 600; i++) { const x = 10 + (W - 20) * i / 600; top.push([x, 82 - 16 * Math.abs(Math.sin(i * 0.33 + Math.sin(i * 0.05) * 2)) - 12 * Math.sin(i * 0.021 + 1)]); }
+      const shape = [...top, [W - 10, H - 6], [10, H - 6]];
+      g.fillStyle = PAPER; pathOf(g, shape); g.fill();
+      g.save(); pathOf(g, shape); g.clip(); g.save(); g.beginPath(); g.rect(0, 85, W, H); g.clip(); hatch(g, 0, 0, W, H, 7, -1.1, 0.34, 1); g.restore(); g.restore();
+      broken(g, top, 1.8, 0.7); line(g, 10, H - 6, W - 10, H - 6, 1.2, 0.4);
+      const t = new THREE.CanvasTexture(c); t.anisotropy = aniso; return t;
+    }
+
+    const VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const FS = `uniform sampler2D map; uniform float uDraw, uOp; varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(map, vUv);
+        float n = fract(sin(dot(floor(vUv * 90.0), vec2(12.9898, 78.233))) * 43758.5453);
+        c.a *= smoothstep(uDraw + 0.03, uDraw - 0.03, 1.0 - vUv.y + n * 0.04) * uOp;   // drawn in from the ground up
+        if (c.a < 0.01) discard;
+        gl_FragColor = c;
+      }`;
+    env.sketch = [];
+    const texCache = {};
+    const put = (kind, seed, x, z, h, { y = 0, op = 1, delay = 0, face = true, w } = {}) => {
+      const key = kind + seed; const map = texCache[key] || (texCache[key] = kind === 'hedge' ? drawHedge(seed) : drawTree(kind, seed));
+      const ww = w || h * 0.8;
+      const m = new THREE.ShaderMaterial({ uniforms: { map: { value: map }, uDraw: { value: 0 }, uOp: { value: op } }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const me = new THREE.Mesh(new THREE.PlaneGeometry(ww, h).translate(0, h / 2, 0), m);
+      me.position.set(x, y, z); scene.add(me); me.visible = false;
+      env.sketch.push({ me, m, delay, face });
+    };
+    // trees: several kinds and sizes, framing the house from the sides and behind; a few fainter ones further off
+    put('round', 3, -12.4, -4.5, 7.6, { delay: 0.05 });
+    put('tall', 5, -14.2, -12.5, 10.5, { delay: 0.15 });
+    put('round', 8, -16.0, 5.5, 5.4, { delay: 0 });
+    put('pine', 11, 12.0, -4.5, 9.8, { delay: 0.1 });
+    put('round', 13, 12.8, -14.5, 7.6, { delay: 0.2 });
+    put('round', 17, -3.8, -23.5, 8.4, { delay: 0.25 });
+    put('tall', 19, 4.6, -24, 11, { delay: 0.3 });
+    put('pine', 23, -21, -21, 8, { op: 0.45, delay: 0.35 });
+    put('round', 29, 20, -27, 8.5, { op: 0.4, delay: 0.4 });
+    put('tall', 31, -27, -9, 9, { op: 0.35, delay: 0.45 });
+    put('hedge', 2, -3.05, 5.68, 0.95, { y: 0.78, face: false, w: 7.7, delay: 0.1 });
+
+    // ---------- the ground: setting-out lines, the street edge, grass and tree shadows, fading into the paper ----------
+    const GX0 = -32, GZ0 = -38, GW = 64, GH = 54, PX = 32, CW = GW * PX, CH = GH * PX;
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d');
+    const P = (x, z) => [(x - GX0) * PX, (z - GZ0) * PX];
+    const L = (x1, z1, x2, z2, w, a, passes) => line(g, ...P(x1, z1), ...P(x2, z2), w, a, 1, passes);
+    const dashed = (x1, z1, x2, z2, a) => { const n = Math.round(Math.hypot(x2 - x1, z2 - z1) / 1.2);
+      for (let i = 0; i < n; i += 2) L(x1 + (x2 - x1) * i / n, z1 + (z2 - z1) * i / n, x1 + (x2 - x1) * (i + 1) / n, z1 + (z2 - z1) * (i + 1) / n, 1.4, a, 1); };
+    // setting-out: the plot edges run on past the corners, as they do on a site drawing
+    const { x1, x2, y1, y2 } = PLOT;
+    for (const x of [x1, x2]) L(x, y1 - 7, x, y2 + 11, 1.4, 0.3);
+    for (const z of [y1, y2]) L(x1 - 9, z, x2 + 9, z, 1.4, 0.3);
+    for (const x of [x1 - 15.24, x2 + 15.24]) dashed(x, y1 - 4, x, y2, 0.28);              // neighbours' plots
+    dashed(x1 - 15.24, y1, x2 + 15.24, y1, 0.22);
+    // the street: footpath with paving joints, kerb, road edge and centre line
+    L(-30, 8.3, 30, 8.3, 1.8, 0.45); L(-30, 8.5, 30, 8.5, 1.2, 0.3); L(-30, 16.5, 30, 16.5, 1.4, 0.25);
+    for (let x = -29; x < 30; x += 1.2) L(x, y2 + 0.1, x, 8.3, 1, 0.18, 1);
+    for (let x = -28; x < 28; x += 3.2) L(x, 12.5, x + 1.6, 12.5, 2, 0.22, 1);
+    // dimensions along the side and the back
+    g.font = '500 34px "Inter Tight", system-ui, sans-serif'; g.fillStyle = INK(0.55); g.textAlign = 'center';
+    const dim = (ax, az, bx, bz, label, rot) => {
+      L(ax, az, bx, bz, 1.2, 0.45, 1);
+      for (const [x, z] of [[ax, az], [bx, bz]]) L(x - 0.25, z + 0.25, x + 0.25, z - 0.25, 2.2, 0.6, 1);
+      const [mx, my] = P((ax + bx) / 2, (az + bz) / 2); g.save(); g.translate(mx, my); g.rotate(rot); g.fillText(label, 0, -10); g.restore();
+    };
+    dim(x1 - 2.4, y1, x1 - 2.4, y2, `90'-0"`, -Math.PI / 2);
+    dim(x1, y1 - 2.4, x2, y1 - 2.4, `50'-0"`, 0);
+    // grass: tufts of short strokes, thickest near the plot and thinning out; on the ground they read as upright blades
+    const gr = rng(61);
+    for (let i = 0; i < 4200; i++) {
+      const x = (gr() * 2 - 1) * 26, z = -36 + gr() * 44;
+      if (x > x1 - 0.3 && x < x2 + 0.3 && z > y1 - 0.3 && z < 8.6) continue;
+      if (z > y2 && Math.abs(x) < 30 && z < 8.6) continue;
+      if (gr() > meadow(x, z) * 0.9 + 0.04) continue;
+      const [px, py] = P(x, z), n = 3 + Math.floor(gr() * 3), hh = 10 + gr() * 14;
+      for (let k = 0; k < n; k++) { const a = (k / (n - 1) - .5) * 0.9 + (gr() - .5) * 0.3;
+        line(g, px + (k - n / 2) * 3, py, px + (k - n / 2) * 3 + Math.sin(a) * hh, py - Math.cos(a) * hh, 1.3, 0.36, 0.4, 1); }
+    }
+    // tree shadows, hatched, thrown away from the sun
+    for (const { me } of env.sketch) {
+      const h = me.geometry.parameters.height, op = me.material.uniforms.uOp.value;
+      if (h < 3) continue;
+      const [sx, sy] = P(me.position.x + 0.29 * h, me.position.z - 0.4 * h), R = h * 0.33 * PX;
+      g.save(); ell(g, sx, sy, R, R * 0.7); g.clip(); hatch(g, sx - R, sy - R, 2 * R, 2 * R, 9, 0.8, 0.3 * op, 1.2); g.restore();
+      g.save(); ell(g, sx + R * 0.15, sy + R * 0.1, R * 0.55, R * 0.38); g.clip(); hatch(g, sx - R, sy - R, 2 * R, 2 * R, 10, -0.6, 0.22 * op, 1.1); g.restore();
+    }
+    // fade it all into the paper
+    g.globalCompositeOperation = 'destination-in';
+    g.save(); g.translate(...P(0, -6)); g.scale(1, 0.92);
+    const fade = g.createRadialGradient(0, 0, 0, 0, 0, 26 * PX);
+    fade.addColorStop(0, '#000'); fade.addColorStop(0.55, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fade; g.fillRect(-CW, -CH, CW * 2, CH * 2); g.restore();
+    const gt = new THREE.CanvasTexture(c); gt.anisotropy = aniso;
+    const sm = new THREE.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false });
+    const sketch = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), sm);
+    sketch.rotation.x = -Math.PI / 2; sketch.position.set(GX0 + GW / 2, -0.004, GZ0 + GH / 2); sketch.renderOrder = -1;
+    scene.add(sketch); env.fade.push([sm, 1]);
+    // the real shadows of the house still land on the page
+    const shm = new THREE.ShadowMaterial({ color: 0x3a3a34, transparent: true, opacity: 0, depthWrite: false });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), shm);
+    sh.rotation.x = -Math.PI / 2; sh.position.set(GX0 + GW / 2, -0.006, GZ0 + GH / 2); sh.receiveShadow = true; sh.renderOrder = -2;
+    scene.add(sh); env.fade.push([shm, 0.16]);
   }
   {
-    // the Margalla hills behind, in layers of mist
+    // the hills behind: three pencil ridgelines, the nearest shaded with short strokes
     const c = document.createElement('canvas'); c.width = 2048; c.height = 512;
     const g = c.getContext('2d'); const r = rng(41);
-    const ridge = (base, amp, col, seed) => {
-      const f = [0.003, 0.007, 0.017, 0.041].map(k => [k, r() * 6.28]);
-      g.beginPath(); g.moveTo(0, 512);
-      for (let x = 0; x <= 2048; x += 8) {
-        let y = 0; f.forEach(([k, ph], i) => (y += Math.sin(x * k + ph + seed) / (i + 1)));
-        g.lineTo(x, base - y * amp - Math.sin(x / 2048 * Math.PI) * amp * 0.8);
-      }
-      g.lineTo(2048, 512); g.closePath();
-      const gr = g.createLinearGradient(0, base - amp * 2.5, 0, 512);
-      gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(240,240,238,0)');
-      g.fillStyle = gr; g.fill();
+    const ridge = (base, amp, a, shade) => {
+      const f = [0.003, 0.007, 0.017, 0.041].map(k => [k, r() * 6.28]), pts = [];
+      for (let x = 0; x <= 2048; x += 6) { let y = 0; f.forEach(([k, ph], i) => (y += Math.sin(x * k + ph) / (i + 1)));
+        pts.push([x, base - y * amp - Math.sin(x / 2048 * Math.PI) * amp * 0.8]); }
+      for (let k = 0; k < 2; k++) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y + (r() - .5)) : g.moveTo(x, y)));
+        g.lineWidth = k ? 1 : 1.6; g.strokeStyle = `rgba(52,52,48,${a * (k ? 0.5 : 1)})`; g.stroke(); }
+      if (shade) for (let i = 0; i < pts.length; i += 1) { const [x, y] = pts[i]; if (r() < 0.55) continue;
+        const l = 6 + r() * 26 * (0.5 + 0.5 * Math.sin(x * 0.006 + 1)); g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x - l * 0.35, y + 3 + l);
+        g.lineWidth = 1; g.strokeStyle = `rgba(52,52,48,${a * 0.45})`; g.stroke(); }
     };
-    ridge(250, 60, 'rgba(220,223,219,.8)', 1);
-    ridge(320, 46, 'rgba(209,213,207,.75)', 4);
-    ridge(400, 30, 'rgba(200,205,198,.6)', 9);
-    const hm = new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, opacity: 0, depthWrite: false, fog: false });
+    ridge(240, 55, 0.16, false);
+    ridge(310, 44, 0.24, true);
+    ridge(390, 28, 0.32, true);
+    const hm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
     const hills = new THREE.Mesh(new THREE.PlaneGeometry(300, 26), hm);
-    hills.position.set(0, 2, -120); hills.renderOrder = -2;
+    hills.position.set(0, 2, -120); hills.renderOrder = -3;
     scene.add(hills); env.fade.push([hm, 1]);
-  }
-  {
-    // trees: branching trunks and alpha-cut leaf clusters, generated once and merged
-    const lc = document.createElement('canvas'); lc.width = lc.height = 128;
-    { const g = lc.getContext('2d'), r = rng(17);
-      for (let i = 0; i < 26; i++) {
-        const x = 20 + r() * 88, y = 20 + r() * 88, a = r() * 6.28, l = 10 + r() * 9;
-        g.save(); g.translate(x, y); g.rotate(a);
-        g.fillStyle = `hsl(${80 + r() * 30},${6 + r() * 10}%,${50 + r() * 22}%)`;
-        g.beginPath(); g.ellipse(0, 0, l, l * 0.38, 0, 0, 7); g.fill(); g.restore();
-      } }
-    const leafM = new THREE.MeshLambertMaterial({ map: tex(lc), alphaTest: 0.5, side: THREE.DoubleSide });
-    const barkM = new THREE.MeshLambertMaterial({ color: 0x6e6a63 });
-    const trunks = [], leaves = [];
-    const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
-    function tree(x, z, h, seed, spread = 1) {
-      const r = rng(seed);
-      const branch = (p, dir, len, rad, depth) => {
-        const end = p.clone().addScaledVector(dir, len);
-        const cg = new THREE.CylinderGeometry(rad * 0.7, rad, len, 5, 1, true);
-        q.setFromUnitVectors(up, dir); cg.applyQuaternion(q);
-        const mid = p.clone().add(end).multiplyScalar(0.5); cg.translate(mid.x, mid.y, mid.z);
-        trunks.push(cg);
-        if (depth === 0) { for (let i = 0; i < 6; i++) leaves.push([end.x + (r() - .5) * 1.0 * spread, end.y + (r() - .3) * 0.7, end.z + (r() - .5) * 1.0 * spread, 0.5 + r() * 0.45]); return; }
-        const n = depth > 2 ? 2 : 2 + (r() < 0.5);
-        for (let i = 0; i < n; i++) {
-          const d = dir.clone().add(new THREE.Vector3((r() - .5) * 1.0 * spread, 0.55 + r() * 0.4, (r() - .5) * 1.0 * spread)).normalize();
-          branch(end, d, len * (0.68 + r() * 0.14), rad * 0.66, depth - 1);
-        }
-      };
-      // a clean, slightly leaning bole to about 40% of the height, then a vase of limbs, then a full rounded crown
-      const lean = new THREE.Vector3((r() - .5) * 0.18, 1, (r() - .5) * 0.18).normalize();
-      const bole = h * 0.4, top = new THREE.Vector3(x, 0, z).addScaledVector(lean, bole);
-      const cg = new THREE.CylinderGeometry(h * 0.019, h * 0.027, bole, 6, 2, true);
-      q.setFromUnitVectors(up, lean); cg.applyQuaternion(q); cg.translate((x + top.x) / 2, bole / 2, (z + top.z) / 2); trunks.push(cg);
-      const n = 3 + (r() < 0.5);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.28 + r() * 0.8;
-        const d = new THREE.Vector3(Math.cos(a) * 0.55 * spread, 1, Math.sin(a) * 0.55 * spread).normalize();
-        branch(top, d, h * 0.2, h * 0.016, 3);
-      }
-      // crown: clusters on the shell of an ellipsoid above the limbs, so the silhouette is round and full, not stringy
-      const c = top.clone().add(new THREE.Vector3(0, h * 0.3, 0)), R = h * 0.32 * spread, RY = h * 0.2;
-      for (let i = 0; i < Math.round(h * 9); i++) {
-        const u = r() * 2 - 1, t = r() * 6.28, k = Math.sqrt(1 - u * u), sh = 0.72 + r() * 0.28;
-        leaves.push([c.x + Math.cos(t) * k * R * sh, c.y + u * RY * sh - (u < -0.4 ? RY * 0.15 : 0), c.z + Math.sin(t) * k * R * sh, 0.55 + r() * 0.45]);
-      }
-    }
-    function shrub(x, z, s, seed) {
-      const r = rng(seed);
-      for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = r() * s; leaves.push([x + Math.cos(a) * d, 0.9 + r() * s * 1.1, z + Math.sin(a) * d, 0.4 + r() * 0.3]); }
-    }
-    // framing the house on both sides and behind it, never in front of the facade
-    tree(-13.2, 3.2, 7.4, 5);               // front-left corner, on the verge
-    tree(-11.8, -6.0, 9.6, 12, 1.1);        // left, beside the house
-    tree(10.8, -1.5, 8.2, 29);              // right, beyond the driveway wall
-    tree(12.2, -12.5, 9.4, 33, 1.1);
-    tree(-4.6, -22.0, 8.6, 8);              // behind, over the roof
-    tree(5.4, -22.4, 9.2, 41);
-    for (let x = -6.9; x < 0.8; x += 1.05) shrub(x, 5.65, 0.42, Math.round(x * 13 + 70));
-    shrub(7.2, 5.6, 0.35, 3); shrub(-7.2, -0.6, 0.4, 4);
-    const tg = mergeGeometries(trunks);
-    const tm = new THREE.Mesh(tg, barkM); tm.castShadow = true;
-    const plane = new THREE.PlaneGeometry(1, 1);
-    const im = new THREE.InstancedMesh(plane, leafM, leaves.length * 3);
-    const mtx = new THREE.Matrix4(), e3 = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
-    const r = rng(99); let i = 0;
-    for (const [x, y, z, s] of leaves) for (let k = 0; k < 3; k++) {
-      pos.set(x + (r() - .5) * 0.5, y + (r() - .5) * 0.4, z + (r() - .5) * 0.5);
-      e3.set(r() * 3, r() * 6.28, r() * 3); q.setFromEuler(e3); sc.setScalar(s * (0.8 + r() * 0.4));
-      mtx.compose(pos, q, sc); im.setMatrixAt(i, mtx);
-      col.setHSL(0.2 + r() * 0.06, 0.08 + r() * 0.1, 0.62 + r() * 0.2); im.setColorAt(i++, col);
-    }
-    im.castShadow = true;
-    const trees = new THREE.Group(); trees.add(tm, im); scene.add(trees);
-    env.grow.push(trees); trees.visible = false;
-    leafM.onBeforeCompile = s => { s.uniforms.uGrow = env.uGrow = { value: 0 };
-      s.fragmentShader = 'uniform float uGrow;\n' + s.fragmentShader.replace('#include <alphatest_fragment>',
-        'diffuseColor.a *= step(fract(sin(dot(floor(gl_FragCoord.xy / 3.), vec2(12.9898, 78.233))) * 43758.5453), uGrow);\n#include <alphatest_fragment>'); };
-    barkM.transparent = true; barkM.opacity = 0; env.fade.push([barkM, 1]);
-  }
-  {
-    // grass: short instanced tufts in muted sage, dense on the lawn and the verge, thinning along a natural edge, moving in a soft wind
-    const lowEndG = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
-    const blades = [], r = rng(5);
-    for (let b = 0; b < 6; b++) {
-      const a = r() * 6.28, ox = Math.cos(a) * 0.08 * r(), oz = Math.sin(a) * 0.08 * r(), rot = r() * 6.28, bend = 0.1 + r() * 0.25, hb = 0.65 + r() * 0.35, w = 0.02 + r() * 0.012;
-      const v = [];
-      for (let i = 0; i <= 3; i++) { const t = i / 3, ww = w * (1 - t * 0.9), f = bend * t * t;
-        for (const sg of [-1, 1]) v.push(ox + sg * ww * Math.cos(rot) - f * Math.sin(rot), t * hb, oz + sg * ww * Math.sin(rot) + f * Math.cos(rot)); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-      g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 6]); blades.push(g);
-    }
-    const clump = mergeGeometries(blades);
-    const inPlot = (x, z) => x > PLOT.x1 - 0.25 && x < PLOT.x2 + 0.25 && z > PLOT.y1 - 0.25 && z < PLOT.y2 + 0.25;
-    const lawnOK = (x, z) => x > PLOT.x1 + 0.2 && x < 1.05 && z > 0.2 && z < PLOT.y2 - 0.75 && !(x > -1.4 && x < 1.4 && z < 2.3);
-    const off = [], sr = [];
-    const step = lowEndG ? 0.42 : 0.3;
-    for (let x = -17; x < 17; x += step) for (let z = -28; z < 13; z += step) {
-      const px = x + (r() - .5) * step, pz = z + (r() - .5) * step;
-      let dns;
-      if (inPlot(px, pz)) dns = lawnOK(px, pz) ? 1 : 0; else dns = meadow(px, pz);
-      if (dns <= 0.02 || r() > dns) continue;
-      off.push(px, pz); sr.push((0.13 + r() * 0.11) * (0.55 + 0.45 * dns), r() * 6.28, r());
-    }
-    const ig = new THREE.InstancedBufferGeometry();
-    ig.index = clump.index; ig.setAttribute('position', clump.attributes.position);
-    ig.setAttribute('iOff', new THREE.InstancedBufferAttribute(new Float32Array(off), 2));
-    ig.setAttribute('iSR', new THREE.InstancedBufferAttribute(new Float32Array(sr), 3));
-    ig.instanceCount = off.length / 2;
-    env.grassU = { uTime: { value: 0 }, uGrow: { value: 0 }, uFog: { value: new THREE.Vector2(100, 300) } };
-    const gmat = new THREE.ShaderMaterial({
-      uniforms: { ...env.grassU, uBg: { value: new THREE.Color('#f0f0ee') } },
-      vertexShader: `
-        attribute vec2 iOff; attribute vec3 iSR;
-        uniform float uTime, uGrow; uniform vec2 uFog;
-        varying vec3 vCol; varying float vFog;
-        void main() {
-          vec3 p = position; float h = p.y;
-          float c = cos(iSR.y), s = sin(iSR.y); p.xz = mat2(c, -s, s, c) * p.xz;
-          p.y *= iSR.x * uGrow;
-          float w = sin(uTime * 1.1 + iOff.x * 0.35 + iOff.y * 0.2) * 0.6 + sin(uTime * 2.3 + iOff.x * 1.3 - iOff.y * 0.9) * 0.4;
-          p.x += w * 0.05 * h * h; p.z += w * 0.02 * h * h;
-          vec4 mv = modelViewMatrix * vec4(p + vec3(iOff.x, 0.0, iOff.y), 1.0);
-          gl_Position = projectionMatrix * mv;
-          vec3 base = vec3(0.30, 0.34, 0.25), tip = vec3(0.60, 0.64, 0.50);
-          vCol = mix(base, tip, h) * (0.88 + 0.24 * iSR.z);
-          vFog = smoothstep(uFog.x, uFog.y, -mv.z);
-        }`,
-      fragmentShader: `
-        uniform vec3 uBg; varying vec3 vCol; varying float vFog;
-        void main() { gl_FragColor = vec4(mix(vCol, uBg, vFog), 1.0);
-          #include <colorspace_fragment>
-        }`,
-      side: THREE.DoubleSide,
-    });
-    const grass = new THREE.Mesh(ig, gmat); grass.frustumCulled = false; scene.add(grass);
-    env.grow.push(grass); grass.visible = false;
   }
   {
     // warm wall-washers at the base of the facade, and downlights under the box
@@ -1838,8 +1872,11 @@ async function build(renderer) {
     for (const [m, o] of env.fade) m.opacity = envA * o;
     for (const g of env.grow) g.visible = envA > 0.001;
     if (env.uGrow) env.uGrow.value = sstep(0.62, 1, p);
-    if (env.grassU) { env.grassU.uTime.value = sec; env.grassU.uGrow.value = eOut(sstep(0.55, 1, p));
-      if (scene.fog) env.grassU.uFog.value.set(scene.fog.near, scene.fog.far); }
+    if (env.sketch) { const gr = sstep(0.58, 1, p);
+      for (const { me, m, delay, face } of env.sketch) {
+        const d = eOut(clamp((gr - delay) / (1 - delay))); m.uniforms.uDraw.value = d; me.visible = d > 0.001;
+        if (face) me.rotation.y = Math.atan2(camera.position.x - me.position.x, camera.position.z - me.position.z);
+      } }
     if (scene.fog) { const d = camera.position.distanceTo(look); scene.fog.near = d * 0.92; scene.fog.far = d * (2.9 - 1.2 * envA); }
     for (const m of env.glow) m.opacity = 0.75 * lit;
     M.glass.emissiveIntensity = 0.2 + 0.75 * lit;
