@@ -1165,6 +1165,11 @@ async function build(renderer) {
 
   /* ---------- surroundings: street, Margalla hills, trees, shrubs, uplights ---------- */
   const env = { fade: [], grow: [], glow: [] };
+  const meadow = (x, z) => {
+    const dx = Math.max(-13 - x, x - 13, 0), dz = Math.max(-24 - z, z - 9.2, 0), d = Math.hypot(dx, dz);
+    const n = Math.sin(x * 0.45 + z * 0.13) * 0.9 + Math.sin(z * 0.37 - x * 0.21 + 1.7) * 0.7 + Math.sin(x * 1.3 + z * 1.1) * 0.35;
+    return 1 - sstep(-1.0, 3.2, d + n);
+  };
   queueMicrotask(() => loadTex('assets/concrete.jpg').then(concreteReady));
   const loadTex = (url, tries = 4) => new Promise(res => {
     const go = n => new THREE.TextureLoader().load(n < tries ? url : url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; res(t); },
@@ -1180,17 +1185,17 @@ async function build(renderer) {
     ]);
     const GX0 = -34, GZ0 = -40, GW = 68, GH = 76;
     const groundA = fadeTex(256, 256, (g, w, h) => {
-      const P = (x, z) => [((x - GX0) / GW) * w, ((z - GZ0) / GH) * h];
-      g.save(); g.translate(...P(0, -7)); g.scale(1.25, 1);
-      const gr = g.createRadialGradient(0, 0, 4, 0, 0, 0.3 * w);
-      gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#aaa'); gr.addColorStop(0.8, '#2a2a2a'); gr.addColorStop(1, '#000');
-      g.fillStyle = gr; g.fillRect(-w, -h, 2 * w, 2 * h); g.restore(); return;
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const im = g.createImageData(w, h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const v = Math.round(255 * Math.min(1, meadow(GX0 + (i + .5) / w * GW, GZ0 + (j + .5) / h * GH) * 1.15));
+        const o = (j * w + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255;
+      }
+      g.putImageData(im, 0, 0);
     });
-    const gm = new THREE.ShadowMaterial({ color: 0x3a3a34, transparent: true, opacity: 0, depthWrite: false });
+    const gm = new THREE.MeshLambertMaterial({ map: lawnT, alphaMap: groundA, color: 0xc9cfba, transparent: true, opacity: 0, depthWrite: false });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), gm);
     ground.rotation.x = -Math.PI / 2; ground.position.set(GX0 + GW / 2, -0.006, GZ0 + GH / 2); ground.receiveShadow = true; ground.renderOrder = -1;
-    scene.add(ground); env.fade.push([gm, 0.16]);
+    scene.add(ground); env.fade.push([gm, 1]);
     const pathA = fadeTex(256, 4, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0);
       gr.addColorStop(0, '#000'); gr.addColorStop(0.25, '#fff'); gr.addColorStop(0.75, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     const pm = new THREE.MeshLambertMaterial({ map: pavT, alphaMap: pathA, transparent: true, opacity: 0, depthWrite: false });
@@ -1204,7 +1209,7 @@ async function build(renderer) {
       me.rotation.x = -Math.PI / 2; me.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); me.receiveShadow = true; me.renderOrder = 3;
       scene.add(me); env.fade.push([m, 1]);
     };
-    if (lawnPlotT) { const t = lawnPlotT.clone(); t.needsUpdate = true; t.repeat.set(4.4, 3); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xffffff); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xffffff); }
+    if (lawnPlotT) { const t = lawnPlotT.clone(); t.needsUpdate = true; t.repeat.set(4.4, 3); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
     if (pavPlotT) lay(1.4, 0.0, PLOT.x2 - 0.12, PLOT.y2, pavPlotT, 0.012, 0xffffff);
   }
   {
@@ -1253,24 +1258,42 @@ async function build(renderer) {
         q.setFromUnitVectors(up, dir); cg.applyQuaternion(q);
         const mid = p.clone().add(end).multiplyScalar(0.5); cg.translate(mid.x, mid.y, mid.z);
         trunks.push(cg);
-        if (depth === 0) { for (let i = 0; i < 9; i++) leaves.push([end.x + (r() - .5) * 1.1 * spread, end.y + (r() - .3) * 0.8, end.z + (r() - .5) * 1.1 * spread, 0.5 + r() * 0.45]); return; }
+        if (depth === 0) { for (let i = 0; i < 6; i++) leaves.push([end.x + (r() - .5) * 1.0 * spread, end.y + (r() - .3) * 0.7, end.z + (r() - .5) * 1.0 * spread, 0.5 + r() * 0.45]); return; }
         const n = depth > 2 ? 2 : 2 + (r() < 0.5);
         for (let i = 0; i < n; i++) {
-          const d = dir.clone().add(new THREE.Vector3((r() - .5) * 1.3 * spread, 0.35 + r() * 0.5, (r() - .5) * 1.3 * spread)).normalize();
+          const d = dir.clone().add(new THREE.Vector3((r() - .5) * 1.0 * spread, 0.55 + r() * 0.4, (r() - .5) * 1.0 * spread)).normalize();
           branch(end, d, len * (0.68 + r() * 0.14), rad * 0.66, depth - 1);
         }
       };
-      branch(new THREE.Vector3(x, 0, z), new THREE.Vector3((r() - .5) * 0.15, 1, (r() - .5) * 0.15).normalize(), h * 0.32, h * 0.025, 5);
+      // a clean, slightly leaning bole to about 40% of the height, then a vase of limbs, then a full rounded crown
+      const lean = new THREE.Vector3((r() - .5) * 0.18, 1, (r() - .5) * 0.18).normalize();
+      const bole = h * 0.4, top = new THREE.Vector3(x, 0, z).addScaledVector(lean, bole);
+      const cg = new THREE.CylinderGeometry(h * 0.019, h * 0.027, bole, 6, 2, true);
+      q.setFromUnitVectors(up, lean); cg.applyQuaternion(q); cg.translate((x + top.x) / 2, bole / 2, (z + top.z) / 2); trunks.push(cg);
+      const n = 3 + (r() < 0.5);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.28 + r() * 0.8;
+        const d = new THREE.Vector3(Math.cos(a) * 0.55 * spread, 1, Math.sin(a) * 0.55 * spread).normalize();
+        branch(top, d, h * 0.2, h * 0.016, 3);
+      }
+      // crown: clusters on the shell of an ellipsoid above the limbs, so the silhouette is round and full, not stringy
+      const c = top.clone().add(new THREE.Vector3(0, h * 0.3, 0)), R = h * 0.32 * spread, RY = h * 0.2;
+      for (let i = 0; i < Math.round(h * 9); i++) {
+        const u = r() * 2 - 1, t = r() * 6.28, k = Math.sqrt(1 - u * u), sh = 0.72 + r() * 0.28;
+        leaves.push([c.x + Math.cos(t) * k * R * sh, c.y + u * RY * sh - (u < -0.4 ? RY * 0.15 : 0), c.z + Math.sin(t) * k * R * sh, 0.55 + r() * 0.45]);
+      }
     }
     function shrub(x, z, s, seed) {
       const r = rng(seed);
       for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = r() * s; leaves.push([x + Math.cos(a) * d, 0.9 + r() * s * 1.1, z + Math.sin(a) * d, 0.4 + r() * 0.3]); }
     }
-    tree(-6.3, 4.4, 6.0, 5);                // lawn
-    tree(-11.6, 1.5, 9.5, 12, 1.15);        // neighbours, framing the house
-    tree(11.2, -6.5, 8.5, 29, 1.1);
-    tree(5.6, -20.4, 9.0, 33);              // behind, over the roof
-    tree(-4.8, -20.5, 7.5, 8);
+    // framing the house on both sides and behind it, never in front of the facade
+    tree(-13.2, 3.2, 7.4, 5);               // front-left corner, on the verge
+    tree(-11.8, -6.0, 9.6, 12, 1.1);        // left, beside the house
+    tree(10.8, -1.5, 8.2, 29);              // right, beyond the driveway wall
+    tree(12.2, -12.5, 9.4, 33, 1.1);
+    tree(-4.6, -22.0, 8.6, 8);              // behind, over the roof
+    tree(5.4, -22.4, 9.2, 41);
     for (let x = -6.9; x < 0.8; x += 1.05) shrub(x, 5.65, 0.42, Math.round(x * 13 + 70));
     shrub(7.2, 5.6, 0.35, 3); shrub(-7.2, -0.6, 0.4, 4);
     const tg = mergeGeometries(trunks);
@@ -1292,6 +1315,64 @@ async function build(renderer) {
       s.fragmentShader = 'uniform float uGrow;\n' + s.fragmentShader.replace('#include <alphatest_fragment>',
         'diffuseColor.a *= step(fract(sin(dot(floor(gl_FragCoord.xy / 3.), vec2(12.9898, 78.233))) * 43758.5453), uGrow);\n#include <alphatest_fragment>'); };
     barkM.transparent = true; barkM.opacity = 0; env.fade.push([barkM, 1]);
+  }
+  {
+    // grass: short instanced tufts in muted sage, dense on the lawn and the verge, thinning along a natural edge, moving in a soft wind
+    const lowEndG = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    const blades = [], r = rng(5);
+    for (let b = 0; b < 6; b++) {
+      const a = r() * 6.28, ox = Math.cos(a) * 0.08 * r(), oz = Math.sin(a) * 0.08 * r(), rot = r() * 6.28, bend = 0.1 + r() * 0.25, hb = 0.65 + r() * 0.35, w = 0.02 + r() * 0.012;
+      const v = [];
+      for (let i = 0; i <= 3; i++) { const t = i / 3, ww = w * (1 - t * 0.9), f = bend * t * t;
+        for (const sg of [-1, 1]) v.push(ox + sg * ww * Math.cos(rot) - f * Math.sin(rot), t * hb, oz + sg * ww * Math.sin(rot) + f * Math.cos(rot)); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 6]); blades.push(g);
+    }
+    const clump = mergeGeometries(blades);
+    const inPlot = (x, z) => x > PLOT.x1 - 0.25 && x < PLOT.x2 + 0.25 && z > PLOT.y1 - 0.25 && z < PLOT.y2 + 0.25;
+    const lawnOK = (x, z) => x > PLOT.x1 + 0.2 && x < 1.05 && z > 0.2 && z < PLOT.y2 - 0.75 && !(x > -1.4 && x < 1.4 && z < 2.3);
+    const off = [], sr = [];
+    const step = lowEndG ? 0.42 : 0.3;
+    for (let x = -17; x < 17; x += step) for (let z = -28; z < 13; z += step) {
+      const px = x + (r() - .5) * step, pz = z + (r() - .5) * step;
+      let dns;
+      if (inPlot(px, pz)) dns = lawnOK(px, pz) ? 1 : 0; else dns = meadow(px, pz);
+      if (dns <= 0.02 || r() > dns) continue;
+      off.push(px, pz); sr.push((0.13 + r() * 0.11) * (0.55 + 0.45 * dns), r() * 6.28, r());
+    }
+    const ig = new THREE.InstancedBufferGeometry();
+    ig.index = clump.index; ig.setAttribute('position', clump.attributes.position);
+    ig.setAttribute('iOff', new THREE.InstancedBufferAttribute(new Float32Array(off), 2));
+    ig.setAttribute('iSR', new THREE.InstancedBufferAttribute(new Float32Array(sr), 3));
+    ig.instanceCount = off.length / 2;
+    env.grassU = { uTime: { value: 0 }, uGrow: { value: 0 }, uFog: { value: new THREE.Vector2(100, 300) } };
+    const gmat = new THREE.ShaderMaterial({
+      uniforms: { ...env.grassU, uBg: { value: new THREE.Color('#f0f0ee') } },
+      vertexShader: `
+        attribute vec2 iOff; attribute vec3 iSR;
+        uniform float uTime, uGrow; uniform vec2 uFog;
+        varying vec3 vCol; varying float vFog;
+        void main() {
+          vec3 p = position; float h = p.y;
+          float c = cos(iSR.y), s = sin(iSR.y); p.xz = mat2(c, -s, s, c) * p.xz;
+          p.y *= iSR.x * uGrow;
+          float w = sin(uTime * 1.1 + iOff.x * 0.35 + iOff.y * 0.2) * 0.6 + sin(uTime * 2.3 + iOff.x * 1.3 - iOff.y * 0.9) * 0.4;
+          p.x += w * 0.05 * h * h; p.z += w * 0.02 * h * h;
+          vec4 mv = modelViewMatrix * vec4(p + vec3(iOff.x, 0.0, iOff.y), 1.0);
+          gl_Position = projectionMatrix * mv;
+          vec3 base = vec3(0.30, 0.34, 0.25), tip = vec3(0.60, 0.64, 0.50);
+          vCol = mix(base, tip, h) * (0.88 + 0.24 * iSR.z);
+          vFog = smoothstep(uFog.x, uFog.y, -mv.z);
+        }`,
+      fragmentShader: `
+        uniform vec3 uBg; varying vec3 vCol; varying float vFog;
+        void main() { gl_FragColor = vec4(mix(vCol, uBg, vFog), 1.0);
+          #include <colorspace_fragment>
+        }`,
+      side: THREE.DoubleSide,
+    });
+    const grass = new THREE.Mesh(ig, gmat); grass.frustumCulled = false; scene.add(grass);
+    env.grow.push(grass); grass.visible = false;
   }
   {
     // warm wall-washers at the base of the facade, and downlights under the box
@@ -1757,6 +1838,8 @@ async function build(renderer) {
     for (const [m, o] of env.fade) m.opacity = envA * o;
     for (const g of env.grow) g.visible = envA > 0.001;
     if (env.uGrow) env.uGrow.value = sstep(0.62, 1, p);
+    if (env.grassU) { env.grassU.uTime.value = sec; env.grassU.uGrow.value = eOut(sstep(0.55, 1, p));
+      if (scene.fog) env.grassU.uFog.value.set(scene.fog.near, scene.fog.far); }
     if (scene.fog) { const d = camera.position.distanceTo(look); scene.fog.near = d * 0.92; scene.fog.far = d * (2.9 - 1.2 * envA); }
     for (const m of env.glow) m.opacity = 0.75 * lit;
     M.glass.emissiveIntensity = 0.2 + 0.75 * lit;
