@@ -166,6 +166,35 @@
   .roles p{font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
   .roles .tag{font-size:12px;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--bg);white-space:nowrap}
   .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+  /* ---------- Work: a viewer per project ---------- */
+  .lede{max-width:34em;margin:-12px 0 28px;color:var(--muted);font-size:16px;line-height:1.45;letter-spacing:-.01em;text-wrap:pretty}
+  .proj{border-radius:14px;background:var(--surface);padding:clamp(14px,2vw,20px);margin-bottom:8px}
+  .proj__head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;padding:4px 4px 16px}
+  .proj__head h3{font-size:18px;font-weight:500;letter-spacing:-.025em;line-height:1.2}
+  .proj__head p{margin-top:2px;font-size:14px;color:var(--muted)}
+  .proj__facts{display:flex;gap:22px}
+  .proj__facts dt{font-size:12px;color:var(--muted)}
+  .proj__facts dd{font-size:15px;font-weight:500;letter-spacing:-.02em}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 12px;padding:0 4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none;font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;padding:8px 14px;border-radius:8px;border:0;cursor:pointer;
+                background:var(--bg);color:var(--muted);transition:background-color .25s ease,color .25s ease}
+  .chips button:hover{color:var(--ink)}
+  .chips button[aria-pressed="true"]{background:var(--ink);color:#fafafa}
+  .stage{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(10px,2.4vw,28px);opacity:0;transition:opacity .45s ease}
+  .stage img.is-3d{object-fit:cover;padding:0}
+  .stage img.on{opacity:1}
+  .stage figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;
+                    background:rgba(250,250,250,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);pointer-events:none}
+  .seg{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:10px;background:var(--bg);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:none;font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;padding:7px 14px;border-radius:7px;border:0;cursor:pointer;background:transparent;color:var(--muted);
+              transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  @media (max-width: 700px){ .stage{aspect-ratio:4/3} .proj__facts{gap:16px} .seg{width:100%} .seg button{flex:1 0 auto;padding:7px 10px} }
   .tools span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;background:var(--surface)}
 
   /* contact */
@@ -237,6 +266,7 @@
     <nav class="links" aria-label="Sections">
       <a href="#about">About</a>
       <a href="#services">Services</a>
+      <a href="#work">Work</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -250,8 +280,9 @@
 <div class="sheet" id="sheet">
   <a href="#about">About<span>01</span></a>
   <a href="#services">Services<span>02</span></a>
-  <a href="#experience">Experience<span>03</span></a>
-  <a href="#contact">Contact<span>04</span></a>
+  <a href="#work">Work<span>03</span></a>
+  <a href="#experience">Experience<span>04</span></a>
+  <a href="#contact">Contact<span>05</span></a>
   <a class="btn btn--dark" href="#contact">Hire me</a>
 </div>
 
@@ -325,6 +356,37 @@
   </div>
 </section>
 
+<section class="sec" id="work">
+  <div class="col">
+    <h2 class="title rv"><span class="muted">Selected</span> work.</h2>
+    <p class="lede rv">Interior working-drawing sets: every room laid out, tiled, ceilinged and drawn wall by wall, then matched to its 3D view.</p>
+
+    <article class="proj rv" data-proj='{"rooms":{
+        "Lounge":{"3D view":"house-lounge-3d","Layout":"house-lounge-layout","Ceiling":"house-lounge-ceiling","TV wall":"house-lounge-elevation"},
+        "Drawing &amp; dining":{"3D view":"house-dining-3d","Layout":"house-dining-layout","Ceiling":"house-dining-ceiling","Feature wall":"house-dining-elevation"},
+        "Kitchen":{"3D view":"house-kitchen-3d","Layout":"house-kitchen-layout","Ceiling":"house-kitchen-ceiling","Window wall":"house-kitchen-elevation"},
+        "Master bedroom":{"3D view":"house-bedroom-3d","Layout":"house-bedroom-layout","Ceiling":"house-bedroom-ceiling","Bed wall":"house-bedroom-elevation"}}}'>
+      <div class="proj__head">
+        <div><h3>Two-storey residence</h3><p>Complete interior working-drawing set</p></div>
+        <dl class="proj__facts"><div><dt>Sheets</dt><dd>245</dd></div><div><dt>Floors</dt><dd>2</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
+      </div>
+      <div class="chips proj__rooms" role="group" aria-label="Room"></div>
+      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
+      <div class="seg proj__views" role="group" aria-label="Drawing"></div>
+    </article>
+
+    <article class="proj rv" data-proj='{"rooms":{
+        "Lounge":{"3D view":"lounge-3d","Layout":"lounge-layout","Ceiling":"lounge-ceiling","Media wall":"lounge-elevation"}}}'>
+      <div class="proj__head">
+        <div><h3>Ground-floor lounge, Islamabad</h3><p>Interior detail set: layout, ceiling and wall elevations</p></div>
+        <dl class="proj__facts"><div><dt>Sheets</dt><dd>8</dd></div><div><dt>Room</dt><dd>15&#8242; &times; 23&#8242;</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
+      </div>
+      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
+      <div class="seg proj__views" role="group" aria-label="Drawing"></div>
+    </article>
+  </div>
+</section>
+
 <section class="sec" id="experience">
   <div class="col">
     <h2 class="title rv"><span class="muted">Where I've</span> worked.</h2>
@@ -372,6 +434,31 @@
 /* Top bar, menu and scroll entrances — independent of the 3D scene */
 (() => {
   const nav = document.getElementById('nav'), root = document.documentElement, toggle = document.getElementById('toggle');
+  // work viewers: rooms × views, cross-fading between two stacked images
+  document.querySelectorAll('.proj').forEach(el => {
+    const data = JSON.parse(el.dataset.proj), rooms = Object.keys(data.rooms);
+    const [a, b] = el.querySelectorAll('.stage img'), cap = el.querySelector('figcaption');
+    const roomsEl = el.querySelector('.proj__rooms'), viewsEl = el.querySelector('.proj__views');
+    let room = rooms[0], view = '3D view', front = a, seq = 0;
+    const src = (r, v) => `assets/work/${data.rooms[r][v]}.webp`;
+    const show = () => {
+      const s = src(room, view), my = ++seq, back = front === a ? b : a;
+      back.classList.toggle('is-3d', view === '3D view');
+      back.alt = `${room}: ${view === '3D view' ? '3D view' : view.toLowerCase() + ' drawing'}`;
+      const done = () => { if (my !== seq) return; back.classList.add('on'); front.classList.remove('on'); front = back;
+        Object.values(data.rooms[room]).forEach(n => { const i = new Image(); i.src = `assets/work/${n}.webp`; }); };   // the rest of this room, ready to switch
+      back.onload = done; back.src = s; if (back.complete && back.naturalWidth) done();
+      cap.textContent = rooms.length > 1 ? `${room} · ${view}` : view;
+      for (const btn of roomsEl ? roomsEl.children : []) btn.setAttribute('aria-pressed', btn.dataset.v === room);
+      for (const btn of viewsEl.children) btn.setAttribute('aria-pressed', btn.dataset.v === view);
+    };
+    const btn = (v, on) => { const x = document.createElement('button'); x.type = 'button'; x.dataset.v = v; x.innerHTML = v; x.addEventListener('click', on); return x; };
+    if (roomsEl) rooms.forEach(r => roomsEl.append(btn(r, () => { const i = Object.keys(data.rooms[room]).indexOf(view); room = r; view = Object.keys(data.rooms[r])[Math.max(0, i)]; renderViews(); show(); })));
+    const renderViews = () => { viewsEl.replaceChildren(...Object.keys(data.rooms[room]).map(v => btn(v, () => { view = v; show(); }))); };
+    renderViews();
+    show();                                   // the images are lazy: nothing loads until the viewer is near
+  });
+
   // the top bar scrolls away with the hero; once the hero is gone it slides back in and stays
   const hero = document.querySelector('.hero');
   const onScroll = () => {
