@@ -12,10 +12,10 @@
 <meta property="og:url" content="https://naveed.awesomesolutions.tech/">
 <meta property="og:title" content="Naveed Ahmad — Architectural Draftsman">
 <meta property="og:description" content="Floor plans, elevations, submission and working drawings.">
-<meta name="theme-color" content="#efeeeb">
+<meta name="theme-color" content="#f0f0ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
 <script type="importmap">
 { "imports": {
@@ -25,324 +25,367 @@
 </script>
 <style>
   :root{
-    --paper:#efeeeb;
-    --paper-2:#e9e8e4;
-    --ink:#1b1b1a;
-    --ink-2:#474641;
-    --muted:#7c7a74;
-    --rule:rgba(27,27,26,.14);
-    --font:"Jost","Futura","Century Gothic",system-ui,sans-serif;
-    --ease:cubic-bezier(.22,1,.36,1);
-    --pad:clamp(20px,3.2vw,48px);
-    --nav:68px;
-    --max:1240px;
+    --bg:#f0f0ee;
+    --surface:#fafafa;
+    --ink:#141414;
+    --muted:#6a6a6a;
+    --dark:#1f1f1f;
+    --line:rgba(20,20,20,.1);
+    --font:"Inter Tight",system-ui,-apple-system,sans-serif;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --side:clamp(20px,4vw,48px);
+    --wide:960px;
+    --nav:64px;
+    /* aliases used by the scene */
+    --paper:var(--bg);
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--paper);color:var(--ink);scroll-behavior:smooth;scroll-padding-top:var(--nav)}
-  body{font-family:var(--font);font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  *{-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg);color:var(--ink);scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+  body{font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  ::selection{background:var(--ink);color:var(--paper)}
-  :focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+  ::selection{background:var(--ink);color:var(--surface)}
+  .dark ::selection,.btn--dark::selection{background:var(--surface);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+  .muted{color:var(--muted)}
 
-  /* ---------- Navigation: one row, three columns on a shared baseline ---------- */
-  .nav{position:fixed;inset:0 0 auto;z-index:20;height:var(--nav);
-       display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--pad);
-       opacity:0;transition:opacity 1.2s var(--ease) .3s,background-color .5s var(--ease)}
+  /* ---------- Buttons: flat, no shadows ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 20px;border-radius:10px;
+       font:500 14px/1 var(--font);letter-spacing:-.005em;white-space:nowrap;transition:background-color .18s ease,color .18s ease}
+  .btn--sm{min-height:34px;padding:0 16px;font-size:13px;border-radius:8px}
+  .btn--light{background:var(--surface);color:var(--ink)}
+  .btn--light:hover{background:#fff}
+  .btn--dark{background:var(--dark);color:#fafafa}
+  .btn--dark:hover{background:#000}
+  /* dark button with the arrow in its own chip; chip radius = 10 - 5 */
+  .btn--cta{padding:0 5px 0 18px;gap:16px}
+  .btn__icon{display:grid;place-items:center;width:30px;height:30px;border-radius:5px;background:rgba(250,250,250,.12);transition:background-color .18s ease}
+  .btn--cta:hover .btn__icon{background:rgba(250,250,250,.2)}
+  .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .dark .btn--light{background:#fafafa}
+  .dark .btn--ghost{background:rgba(250,250,250,.08);color:#fafafa}
+  .dark .btn--ghost:hover{background:rgba(250,250,250,.14)}
+
+  /* ---------- Top bar: as wide as the content ---------- */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:30;height:var(--nav);padding:0 var(--side);
+       opacity:0;transition:opacity 1s var(--ease) .2s,background-color .4s ease,box-shadow .4s ease,transform .6s var(--ease)}
   .ready .nav{opacity:1}
-  .nav::after{content:"";position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:1px;background:var(--rule);
-              transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
-  .nav.solid{background:rgba(239,238,235,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .nav.solid::after{transform:scaleX(1)}
-
-  .brand{justify-self:start;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1}
-  .brand .mark{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);
-               font-size:10px;font-weight:500;letter-spacing:0;line-height:1;flex:none}
-  .brand b{font-weight:500;letter-spacing:.01em}
-  .brand .role{color:var(--muted);padding-left:12px;border-left:1px solid var(--rule)}
-
-  .menu{display:flex;gap:clamp(20px,2.6vw,40px);font-size:13px;letter-spacing:.04em;line-height:1}
-  .menu a{position:relative;display:flex;align-items:baseline;gap:6px;color:var(--ink-2);padding:8px 0;transition:color .3s}
-  .menu a i{font-style:normal;font-size:9px;letter-spacing:.08em;color:var(--muted)}
-  .menu a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;
-                 transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
-  .menu a:hover,.menu a.on{color:var(--ink)}
-  .menu a:hover::after,.menu a.on::after{transform:scaleX(1);transform-origin:left}
-
-  .status{justify-self:end;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.04em;color:var(--ink-2);line-height:1}
-  .status i{width:6px;height:6px;border-radius:50%;background:var(--ink);position:relative}
-  .status i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--ink);opacity:0;animation:ping 2.8s var(--ease) infinite}
-  @keyframes ping{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
-  .status:hover{color:var(--ink)}
-
-  .burger{display:none;justify-self:end;font:inherit;font-size:13px;letter-spacing:.04em;background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0}
-  .sheet{position:fixed;inset:0;z-index:19;background:var(--paper);display:flex;flex-direction:column;justify-content:center;
-         padding:var(--nav) var(--pad) var(--pad);gap:6px;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s linear .5s}
-  .sheet a{font-size:clamp(32px,9vw,48px);line-height:1.2;display:flex;align-items:baseline;gap:14px}
-  .sheet a i{font-style:normal;font-size:12px;color:var(--muted)}
-  .menu-open .sheet{opacity:1;visibility:visible;transition:opacity .5s var(--ease)}
+  .nav.solid{background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
+  .nav__bar{max-width:var(--wide);height:100%;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+  .brand{justify-self:start;display:inline-flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .brand__mark{width:24px;height:24px;flex:none}
+  .links{display:flex;gap:4px}
+  .links a{font-size:14px;font-weight:500;letter-spacing:-.005em;color:var(--muted);padding:8px 12px;border-radius:8px;transition:color .18s ease,background-color .18s ease}
+  .links a:hover{color:var(--ink)}
+  .links a.on{color:var(--ink);background:rgba(20,20,20,.05)}
+  .nav__end{justify-self:end;display:flex;align-items:center;gap:8px}
+  .toggle{display:none;width:44px;height:44px;margin-right:-10px;place-items:center;background:none;border:0;cursor:pointer;color:var(--ink)}
+  .toggle span{position:relative;width:18px;height:8px}
+  .toggle i{position:absolute;left:0;right:0;height:1.5px;background:currentColor;border-radius:1px;transition:transform .35s var(--ease),top .35s var(--ease)}
+  .toggle i:first-child{top:0}.toggle i:last-child{top:6.5px}
+  .menu-open .toggle i:first-child{top:3.25px;transform:rotate(45deg)}
+  .menu-open .toggle i:last-child{top:3.25px;transform:rotate(-45deg)}
+  .sheet{position:fixed;left:0;right:0;top:var(--nav);z-index:29;padding:8px var(--side) 24px;display:grid;gap:4px;
+         background:rgba(240,240,238,.9);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+         box-shadow:0 1px 0 var(--line);clip-path:inset(0 0 100% 0);visibility:hidden;
+         transition:clip-path .5s var(--ease),visibility 0s linear .5s}
+  .sheet a:not(.btn){display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:500;letter-spacing:-.03em;padding:12px 0;border-bottom:1px solid var(--line)}
+  .sheet a:not(.btn) span{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0}
+  .sheet .btn{margin-top:16px}
+  .menu-open .sheet{clip-path:inset(0);visibility:visible;transition:clip-path .5s var(--ease)}
+  .menu-open .nav{background:rgba(240,240,238,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 
   /* ---------- Hero ---------- */
   .hero{position:relative;height:100vh;height:100svh;overflow:hidden}
   #scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s var(--ease)}
   .ready #scene{opacity:1}
   .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + var(--intro-gap, 40px));
-         padding:0 var(--pad);text-align:center;display:flex;flex-direction:column;align-items:center}
-  .intro > *{opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+         padding:0 var(--side);text-align:center;display:flex;flex-direction:column;align-items:center}
+  .intro > *{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .8s var(--ease)}
   .settled .intro > *{opacity:1;transform:none}
-  .settled .intro > :nth-child(2){transition-delay:.1s}
-  .settled .intro > :nth-child(3){transition-delay:.2s}
-  .intro h1{font-weight:400;font-size:clamp(28px,3.1vw,44px);line-height:1.12;letter-spacing:-.012em;max-width:18em;color:var(--ink)}
-  .intro p{margin-top:14px;font-size:clamp(15px,1.15vw,17px);line-height:1.55;color:var(--ink-2);max-width:34em}
-  .actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-  .btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;font-size:14px;letter-spacing:.02em;
-       border:1px solid var(--ink);transition:background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
-  .btn svg{width:14px;height:14px;transition:transform .45s var(--ease)}
-  .btn:hover svg{transform:translateX(3px)}
-  .btn.primary{background:var(--ink);color:var(--paper)}
-  .btn.primary:hover{background:#000}
-  .btn.ghost{border-color:rgba(27,27,26,.28);color:var(--ink)}
-  .btn.ghost:hover{border-color:var(--ink)}
-  @media (max-width: 700px){ .intro h1{font-size:6.3vw;white-space:nowrap;letter-spacing:-.015em} .intro p{font-size:15px} }
-  .cue{position:absolute;left:50%;bottom:22px;width:1px;height:38px;background:var(--rule);overflow:hidden;opacity:0;transition:opacity 1s var(--ease) .6s}
-  .cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 2.4s var(--ease) infinite}
-  @keyframes cue{to{top:100%}}
-  .settled .cue{opacity:1}
-  .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}
+  .settled .intro > :nth-child(2){transition-delay:.09s}
+  .settled .intro > :nth-child(3){transition-delay:.18s}
+  .intro h1{font-weight:500;font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.04em}
+  .intro p{margin-top:14px;max-width:31em;font-size:clamp(16px,1.5vw,19px);line-height:1.35;letter-spacing:-.01em;color:var(--muted);text-wrap:balance}
+  .intro p b{font-weight:400;color:var(--ink)}
+  .actions{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 
   /* ---------- Sections ---------- */
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-  section.block{padding:clamp(88px,13vw,168px) 0;border-top:1px solid var(--rule)}
-  .grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(16px,2vw,32px)}
-  .label{grid-column:1 / span 3;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
-         display:flex;gap:14px;align-items:baseline;padding-top:.5em}
-  .label b{font-weight:400;color:var(--ink)}
-  .body{grid-column:4 / span 9}
-  .lead{font-weight:300;font-size:clamp(28px,3.4vw,46px);line-height:1.2;letter-spacing:-.005em;max-width:20em}
-  .lead em{font-style:normal;color:var(--muted)}
-  .prose{margin-top:clamp(28px,3vw,40px);max-width:36em;color:var(--ink-2);font-size:17px}
+  .sec{display:flex;justify-content:center;padding:0 var(--side) 128px}
+  .sec:first-of-type{padding-top:112px}
+  .col{width:100%;max-width:var(--wide);display:flex;flex-direction:column;gap:22px}
+  .title{font-weight:500;font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.035em}
+  .sub{max-width:40em;font-size:clamp(16px,1.5vw,18px);line-height:1.4;letter-spacing:-.01em;color:var(--muted);margin-top:-10px}
 
-  .facts{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
-  .facts div{padding:22px 0 0;border-right:1px solid var(--rule);padding-right:20px}
-  .facts div + div{padding-left:clamp(16px,2vw,32px)}
-  .facts div:last-child{border-right:0}
-  .facts strong{display:block;font-weight:300;font-size:clamp(30px,3.4vw,44px);line-height:1}
-  .facts span{display:block;margin-top:10px;font-size:13px;letter-spacing:.04em;color:var(--muted)}
+  .panel{background:var(--surface);border-radius:14px;padding:clamp(20px,3vw,32px)}
 
-  .rows{list-style:none;border-top:1px solid var(--rule)}
-  .rows li{display:grid;grid-template-columns:3.2em 1.1fr 1.4fr;gap:clamp(12px,2vw,32px);align-items:baseline;
-           padding:26px 0;border-bottom:1px solid var(--rule);transition:padding .5s var(--ease)}
-  .rows li > i{font-style:normal;font-size:12px;letter-spacing:.08em;color:var(--muted)}
-  .rows h3{font-weight:400;font-size:clamp(19px,1.7vw,23px);line-height:1.3}
-  .rows p{color:var(--ink-2);font-size:15px}
-  @media (hover:hover){ .rows li:hover{padding-left:10px} }
+  /* about */
+  .about{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+  .about .panel:first-child p{font-size:clamp(17px,1.6vw,20px);line-height:1.4;letter-spacing:-.015em;color:var(--muted)}
+  .about .panel:first-child p b{font-weight:400;color:var(--ink)}
+  .about .panel:first-child p + p{margin-top:14px}
+  .stats{display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+  .stat{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+  .stat strong{font-weight:500;font-size:clamp(30px,3.6vw,42px);line-height:1;letter-spacing:-.045em}
+  .stat span{font-size:14px;line-height:1.35;color:var(--muted);text-align:right}
 
-  .timeline{list-style:none;border-top:1px solid var(--rule)}
-  .timeline li{display:grid;grid-template-columns:11em 1fr;gap:clamp(12px,2vw,32px);padding:28px 0;border-bottom:1px solid var(--rule)}
-  .timeline time{font-size:13px;letter-spacing:.06em;color:var(--muted);padding-top:.35em}
-  .timeline h3{font-weight:400;font-size:clamp(19px,1.7vw,23px);line-height:1.3}
-  .timeline .org{color:var(--ink-2);margin-top:2px}
-  .timeline p{color:var(--ink-2);font-size:15px;margin-top:8px;max-width:34em}
-  .tools{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px}
-  .tools span{font-size:13px;letter-spacing:.04em;padding:8px 14px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2)}
+  /* services */
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none}
+  .card{display:flex;flex-direction:column;padding:20px;border-radius:14px;background:var(--surface)}
+  .card__art{height:96px;margin-bottom:18px;border-radius:8px;background:var(--bg);display:grid;place-items:center}
+  .card__art svg{width:76px;height:76px;fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+  .card__art .thin{stroke:var(--muted);stroke-width:.8}
+  .card__head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .card__title{font-size:18px;font-weight:500;letter-spacing:-.02em}
+  .card__num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .card__desc{font-size:14px;line-height:1.45;color:var(--muted)}
 
-  .contact .lead{max-width:16em}
-  .mail{display:inline-flex;align-items:center;gap:14px;margin-top:clamp(32px,4vw,52px);font-size:clamp(18px,2.2vw,28px);
-        padding-bottom:8px;border-bottom:1px solid var(--ink);word-break:break-all}
-  .mail svg{width:18px;height:18px;flex:none;transition:transform .5s var(--ease)}
-  .mail:hover svg{transform:translate(3px,-3px)}
-  .channels{margin-top:clamp(48px,6vw,72px);display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
-  .channels > *{padding-top:20px}
-  .channels small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-  .channels a{display:block;color:var(--ink-2);transition:color .3s;width:max-content}
-  .channels a:hover{color:var(--ink)}
+  /* experience */
+  .roles{list-style:none}
+  .roles li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;column-gap:24px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line)}
+  .roles li:first-child{border-top:0;padding-top:0}
+  .roles li:last-child{padding-bottom:0}
+  .roles time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .roles h3{font-size:16px;font-weight:500;letter-spacing:-.015em}
+  .roles p{font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
+  .roles .tag{font-size:12px;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--bg);white-space:nowrap}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tools span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;background:var(--surface)}
 
-  footer{border-top:1px solid var(--rule);padding:28px 0 36px;font-size:13px;color:var(--muted)}
-  footer .wrap{display:flex;justify-content:space-between;gap:20px}
-  footer a:hover{color:var(--ink)}
+  /* contact */
+  .dark{position:relative;overflow:hidden;border-radius:14px;background:var(--dark);color:#fafafa;padding:clamp(24px,3.6vw,44px)}
+  .dark__body{position:relative;display:grid;gap:12px;justify-items:start;max-width:540px}
+  .dark h2{font-weight:500;font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.04em}
+  .dark p{font-size:16px;line-height:1.5;color:#bdbdbb;margin-bottom:12px;text-wrap:balance}
+  .dark .actions{margin-top:0;justify-content:flex-start}
+  .dark__art{position:absolute;right:-40px;bottom:-30px;width:min(46%,420px);opacity:.16;stroke:#fafafa;fill:none;stroke-width:1}
+  .reach{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .reach > *{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:14px;background:var(--surface);transition:background-color .18s ease}
+  .reach a:hover{background:#fff}
+  .reach small{font-size:13px;color:var(--muted)}
+  .reach span{font-size:15px;font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
 
-  /* reveal on scroll */
-  .rv{opacity:0;transform:translateY(18px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+  /* footer */
+  footer{display:flex;justify-content:center;padding:0 var(--side) 40px}
+  footer .col{gap:0}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .foot a{font-weight:500;white-space:nowrap;transition:color .18s ease}
+  .foot a:hover{color:var(--ink)}
+
+  /* entrance: eases up when it scrolls into view */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s var(--ease)}
   .rv.in{opacity:1;transform:none}
 
-  @media (max-width: 900px){
-    .menu,.status{display:none}
-    .burger{display:block}
-    .nav{grid-template-columns:1fr auto}
-    .label{grid-column:1 / -1;margin-bottom:28px}
-    .body{grid-column:1 / -1}
-    .rows li{grid-template-columns:2.6em 1fr}
-    .rows li p{grid-column:2}
-    .timeline li{grid-template-columns:1fr;gap:6px}
-    .channels{grid-template-columns:1fr;gap:0}
-    .channels > *{padding:18px 0;border-bottom:1px solid var(--rule)}
+  @media (max-width: 860px){
+    .links,.nav__end .btn{display:none}
+    .toggle{display:grid}
+    .nav__bar{grid-template-columns:1fr auto}
+    .nav{background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
+    .nav.away:not(.keep){transform:translateY(calc(-1 * var(--nav) - 1px))}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .about{grid-template-columns:1fr}
+    .stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
+    .stat{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px}
+    .stat span{text-align:left}
+    .roles li{grid-template-columns:1fr auto;row-gap:4px}
+    .roles time{grid-column:1 / -1}
+    .reach{grid-template-columns:1fr}
   }
   @media (max-width: 560px){
-    .brand .role{display:none}
-    .facts{grid-template-columns:1fr}
-    .facts div,.facts div + div{border-right:0;padding:20px 0;border-bottom:1px solid var(--rule)}
-    footer .wrap{flex-direction:column}
+    .sec{padding-bottom:88px}
+    .sec:first-of-type{padding-top:80px}
+    .cards{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr}
+    .stat{flex-direction:row;align-items:flex-end;justify-content:space-between}
+    .stat span{text-align:right}
+    .roles .tag{display:none}
+    .dark__art{display:none}
+    .card__art{height:76px}
+    .card__art svg{width:60px;height:60px}
   }
+  @media (max-width: 700px){ .intro h1{font-size:7.4vw;white-space:nowrap} .intro p{font-size:16px} }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     #scene,.nav,.intro > *,.rv,.sheet{transition:none}
     .rv{opacity:1;transform:none}
-    .status i::after,.cue::after{animation:none}
   }
 </style>
 </head>
 <body>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Naveed Ahmad, home">
-    <span class="mark" aria-hidden="true">NA</span>
-    <b>Naveed Ahmad</b>
-    <span class="role">Draftsman</span>
-  </a>
-  <nav class="menu" aria-label="Sections">
-    <a href="#about"><i>01</i>About</a>
-    <a href="#services"><i>02</i>Services</a>
-    <a href="#experience"><i>03</i>Experience</a>
-    <a href="#contact"><i>04</i>Contact</a>
-  </nav>
-  <a class="status" href="#contact"><i aria-hidden="true"></i>Available for freelance</a>
-  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+  <div class="nav__bar">
+    <a class="brand" href="#top" aria-label="Naveed Ahmad, back to the top">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x=".75" y=".75" width="22.5" height="22.5" rx="6" fill="#141414"/><path d="M6.5 17V7.5l5.5 4.25 5.5-4.25V17" fill="none" stroke="#fafafa" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      Naveed Ahmad
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav__end">
+      <a class="btn btn--dark btn--sm" href="#contact">Hire me</a>
+      <button class="toggle" id="toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
 </header>
 
-<div class="sheet" id="sheet" aria-label="Menu">
-  <a href="#about"><i>01</i>About</a>
-  <a href="#services"><i>02</i>Services</a>
-  <a href="#experience"><i>03</i>Experience</a>
-  <a href="#contact"><i>04</i>Contact</a>
+<div class="sheet" id="sheet">
+  <a href="#about">About<span>01</span></a>
+  <a href="#services">Services<span>02</span></a>
+  <a href="#experience">Experience<span>03</span></a>
+  <a href="#contact">Contact<span>04</span></a>
+  <a class="btn btn--dark" href="#contact">Hire me</a>
 </div>
 
 <main>
 <section class="hero" id="top">
   <canvas id="scene" role="img" aria-label="A house drawing itself as a floor plan, then turning into its front elevation"></canvas>
   <div class="intro">
-    <h1>Drawings drafted with care.</h1>
-    <p>Freelance draftsman in Islamabad, preparing floor plans, elevations, submission sets and interior drawings in AutoCAD and SketchUp.</p>
+    <h1><span class="muted">Drawings</span> drafted with care.</h1>
+    <p>Freelance draftsman in Islamabad, preparing <b>floor plans</b>, <b>elevations</b>, <b>submission sets</b> and <b>interior drawings</b> in AutoCAD and SketchUp.</p>
     <div class="actions">
-      <a class="btn primary" href="#contact">Start a project
-        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
-      <a class="btn ghost" href="#services">View services</a>
+      <a class="btn btn--light" href="#services">View services</a>
+      <a class="btn btn--dark btn--cta" href="#contact">Start a project<span class="btn__icon"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
     </div>
   </div>
-  <span class="cue" aria-hidden="true"></span>
   <noscript><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
 </section>
 
-<section class="block" id="about">
-  <div class="wrap grid">
-    <p class="label rv"><b>01</b>About</p>
-    <div class="body">
-      <h2 class="lead rv">Freelance architectural and interior draftsman, turning ideas into <em>clear, buildable drawings.</em></h2>
-      <p class="prose rv">I'm Naveed Ahmad, a draftsman based in Islamabad. I've spent the last four years drafting architectural and interior drawings in AutoCAD, first at Falcon Real Estate in Rawalpindi and now at AenZay Interior &amp; Architects in Islamabad. Alongside studio work I take on freelance projects: house plans, elevations, submission sets and interior details, with SketchUp models when a client wants to see the space before it's built.</p>
-      <div class="facts rv">
-        <div><strong>4 yrs</strong><span>AutoCAD drafting</span></div>
-        <div><strong>2 yrs</strong><span>SketchUp modelling</span></div>
-        <div><strong>Islamabad</strong><span>Working across Islamabad &amp; Rawalpindi</span></div>
+<section class="sec" id="about">
+  <div class="col">
+    <h2 class="title rv"><span class="muted">About</span> me.</h2>
+    <div class="about rv">
+      <div class="panel">
+        <p>I'm Naveed Ahmad, an <b>architectural and interior draftsman</b> based in Islamabad. For four years I've drafted drawings in AutoCAD, first at <b>Falcon Real Estate</b> in Rawalpindi and now at <b>AenZay Interior &amp; Architects</b>.</p>
+        <p>Alongside studio work I take on freelance projects: house plans, elevations, submission sets and interior details, with SketchUp models when you want to see the space before it's built.</p>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><strong>4 yrs</strong><span>AutoCAD<br>drafting</span></div>
+        <div class="panel stat"><strong>2 yrs</strong><span>SketchUp<br>modelling</span></div>
+        <div class="panel stat"><strong>2022</strong><span>Drafting<br>professionally since</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="block" id="services">
-  <div class="wrap grid">
-    <p class="label rv"><b>02</b>Services</p>
-    <div class="body">
-      <h2 class="lead rv">From the first sketch to <em>a complete drawing set.</em></h2>
-      <ol class="rows rv" style="margin-top:clamp(40px,5vw,64px)">
-        <li><i>01</i><h3>Floor plans</h3><p>Measured, dimensioned layouts for new houses, extensions and renovations.</p></li>
-        <li><i>02</i><h3>Elevations &amp; sections</h3><p>Facades, levels and heights drawn to read clearly on site.</p></li>
-        <li><i>03</i><h3>Submission drawings</h3><p>Complete, tidy sets prepared for authority approval.</p></li>
-        <li><i>04</i><h3>Working drawings</h3><p>Construction details and schedules a contractor can build from.</p></li>
-        <li><i>05</i><h3>Interior drawings</h3><p>Furniture layouts, ceiling plans, joinery and room detail sheets.</p></li>
-        <li><i>06</i><h3>3D models</h3><p>SketchUp massing and interiors to see the space before it's built.</p></li>
-      </ol>
-    </div>
+<section class="sec" id="services">
+  <div class="col">
+    <h2 class="title rv"><span class="muted">What I</span> draw.</h2>
+    <ul class="cards">
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M12 14h52v48H12z"/><path d="M12 38h22M44 38h20M34 14v14M34 38v24M50 38v24"/><path class="thin" d="M34 28a10 10 0 0 1 10 10"/><path class="thin" d="M8 10v4M68 10v4M8 12h60"/></svg></div>
+        <div class="card__head"><h3 class="card__title">Floor plans</h3><span class="card__num">01</span></div>
+        <p class="card__desc">Measured, dimensioned layouts for new houses, extensions and renovations.</p>
+      </li>
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M8 60h60"/><path d="M14 60V30h26v30M40 60V40h22v20M10 30h34M36 40h30"/><path d="M20 38h8v10h-8zM46 46h10v6H46zM26 60V52h8v8"/><path class="thin" d="M70 30v30M68 30h4M68 60h4"/></svg></div>
+        <div class="card__head"><h3 class="card__title">Elevations &amp; sections</h3><span class="card__num">02</span></div>
+        <p class="card__desc">Facades, levels and heights drawn to read clearly on site.</p>
+      </li>
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 10h30l10 10v46H20z"/><path d="M50 10v10h10"/><path class="thin" d="M27 30h26M27 37h26M27 44h18"/><path d="M27 54h10v6H27z"/><path d="M42 57l3 3 6-7"/></svg></div>
+        <div class="card__head"><h3 class="card__title">Submission drawings</h3><span class="card__num">03</span></div>
+        <p class="card__desc">Complete, tidy sets prepared for authority approval.</p>
+      </li>
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M12 18h52M12 18v40M64 18v40M12 58h52"/><path d="M12 40h20v18M32 40l10-10h22"/><path class="thin" d="M16 22l8 8M22 22l8 8M28 22l8 8M16 28l8 8M16 34l4 4"/><circle cx="48" cy="48" r="5"/><path class="thin" d="M53 48h8"/></svg></div>
+        <div class="card__head"><h3 class="card__title">Working drawings</h3><span class="card__num">04</span></div>
+        <p class="card__desc">Construction details and schedules a contractor can build from.</p>
+      </li>
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M10 12h56v52H10z"/><path d="M18 20h24v10H18z"/><path d="M18 30h4v4M38 30h4v4"/><circle cx="52" cy="48" r="7"/><path d="M48 36h8M48 60h8M40 44v8M64 44v8"/><path class="thin" d="M18 46h16v12H18zM18 50h16"/></svg></div>
+        <div class="card__head"><h3 class="card__title">Interior drawings</h3><span class="card__num">05</span></div>
+        <p class="card__desc">Furniture layouts, ceiling plans, joinery and room detail sheets.</p>
+      </li>
+      <li class="card rv">
+        <div class="card__art"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M38 12l24 12v26L38 62 14 50V24z"/><path d="M14 24l24 12 24-12M38 36v26"/><path class="thin" d="M26 30v26M50 30v26M26 18l24 12"/></svg></div>
+        <div class="card__head"><h3 class="card__title">3D models</h3><span class="card__num">06</span></div>
+        <p class="card__desc">SketchUp massing and interiors to see the space before it's built.</p>
+      </li>
+    </ul>
   </div>
 </section>
 
-<section class="block" id="experience">
-  <div class="wrap grid">
-    <p class="label rv"><b>03</b>Experience</p>
-    <div class="body">
-      <ol class="timeline rv">
-        <li>
-          <time>2025 — Present</time>
-          <div><h3>Interior Draughtsman &amp; AutoCAD Operator</h3><p class="org">AenZay Interior &amp; Architects, Islamabad</p></div>
-        </li>
-        <li>
-          <time>Ongoing</time>
-          <div><h3>Freelance Draftsman</h3><p class="org">Independent</p><p>Plans, elevations and interior drawings for private clients and builders.</p></div>
-        </li>
-        <li>
-          <time>2022 — 2024</time>
-          <div><h3>Civil Draughtsman &amp; AutoCAD Operator</h3><p class="org">Falcon Real Estate, Rawalpindi</p><p>Architectural and interior drawings for residential projects.</p></div>
-        </li>
-        <li>
-          <time>Training</time>
-          <div><h3>Certificate in AutoCAD</h3><p class="org">Rawalpindi Institute of Twin City · 3 months</p></div>
-        </li>
+<section class="sec" id="experience">
+  <div class="col">
+    <h2 class="title rv"><span class="muted">Where I've</span> worked.</h2>
+    <div class="panel rv">
+      <ol class="roles">
+        <li><time>2025 — Present</time><div><h3>Interior Draughtsman &amp; AutoCAD Operator</h3><p>AenZay Interior &amp; Architects, Islamabad</p></div><span class="tag">Current</span></li>
+        <li><time>Ongoing</time><div><h3>Freelance Draftsman</h3><p>Plans, elevations and interior drawings for private clients and builders.</p></div><span class="tag">Independent</span></li>
+        <li><time>2022 — 2024</time><div><h3>Civil Draughtsman &amp; AutoCAD Operator</h3><p>Falcon Real Estate, Rawalpindi · architectural and interior drawings</p></div><span class="tag">2 yrs</span></li>
+        <li><time>Training</time><div><h3>Certificate in AutoCAD</h3><p>Rawalpindi Institute of Twin City</p></div><span class="tag">3 months</span></li>
       </ol>
-      <div class="tools rv" aria-label="Tools"><span>AutoCAD</span><span>SketchUp</span><span>2D drafting</span><span>3D modelling</span></div>
     </div>
+    <div class="tools rv" aria-label="Tools"><span>AutoCAD</span><span>SketchUp</span><span>2D drafting</span><span>3D modelling</span></div>
   </div>
 </section>
 
-<section class="block contact" id="contact">
-  <div class="wrap grid">
-    <p class="label rv"><b>04</b>Contact</p>
-    <div class="body">
-      <h2 class="lead rv">Have a plot, a plan or a renovation in mind?</h2>
-      <a class="mail rv" href="mailto:muhammadnaveedahmadbader@gmail.com">muhammadnaveedahmadbader@gmail.com
-        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg></a>
-      <div class="channels rv">
-        <div><small>Based in</small><span>Islamabad, Pakistan</span></div>
-        <div><small>Social</small>
-          <a href="https://www.linkedin.com/in/muhammad-naveed-ahmed-bader-3a684725a/" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="https://www.instagram.com/ig__navid/" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://www.facebook.com/mhmd.nwyd.474066" target="_blank" rel="noopener">Facebook</a>
+<section class="sec" id="contact">
+  <div class="col">
+    <div class="dark rv">
+      <svg class="dark__art" viewBox="0 0 420 300" aria-hidden="true"><path d="M20 280h380"/><path d="M60 280V150h150v130M210 280V190h150v90M40 150h190M190 190h190"/><path d="M110 70h120v80M90 70h160"/><path d="M80 175h50v50H80zM150 175h40v105M240 215h40v25h-40zM300 215h40v25h-40zM140 90h70v40h-70z"/></svg>
+      <div class="dark__body">
+        <h2>Have a plot, a plan or a renovation in mind?</h2>
+        <p>Send the details and any sketches you have. I'll reply with what's needed and a timeline.</p>
+        <div class="actions">
+          <a class="btn btn--light" href="mailto:muhammadnaveedahmadbader@gmail.com">Email me</a>
+          <a class="btn btn--ghost" href="https://www.linkedin.com/in/muhammad-naveed-ahmed-bader-3a684725a/" target="_blank" rel="noopener">LinkedIn</a>
         </div>
-        <div><small>Availability</small><span>Taking freelance projects</span></div>
       </div>
+    </div>
+    <div class="reach rv">
+      <a href="mailto:muhammadnaveedahmadbader@gmail.com"><small>Email</small><span>muhammadnaveedahmadbader@gmail.com</span></a>
+      <a href="https://www.instagram.com/ig__navid/" target="_blank" rel="noopener"><small>Instagram</small><span>@ig__navid</span></a>
+      <div><small>Based in</small><span>Islamabad, Pakistan</span></div>
     </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 Naveed Ahmad</span><a href="#top">Back to top ↑</a></div>
+  <div class="col">
+    <div class="foot"><span>© 2026 Naveed Ahmad · Architectural Draftsman</span><a href="#top">Back to top ↑</a></div>
+  </div>
 </footer>
 
 <script>
-/* Navigation, menu and scroll reveals — independent of the 3D scene */
+/* Top bar, menu and scroll entrances — independent of the 3D scene */
 (() => {
-  const nav = document.getElementById('nav'), root = document.documentElement;
-  const burger = document.getElementById('burger');
-  const onScroll = () => nav.classList.toggle('solid', scrollY > innerHeight * 0.85);
+  const nav = document.getElementById('nav'), root = document.documentElement, toggle = document.getElementById('toggle');
+  let lastY = scrollY;
+  const onScroll = () => {
+    const y = scrollY;
+    nav.classList.toggle('solid', y > innerHeight * 0.85);
+    nav.classList.toggle('away', y > lastY && y > 120);      // phones: slides away going down, back going up
+    lastY = y;
+  };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  burger.addEventListener('click', () => {
-    const open = root.classList.toggle('menu-open');
-    burger.setAttribute('aria-expanded', open); burger.textContent = open ? 'Close' : 'Menu';
-  });
-  document.querySelectorAll('#sheet a').forEach(a => a.addEventListener('click', () => {
-    root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); burger.textContent = 'Menu';
-  }));
+  const setMenu = open => {
+    root.classList.toggle('menu-open', open); nav.classList.toggle('keep', open);
+    toggle.setAttribute('aria-expanded', open); toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  toggle.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  document.querySelectorAll('#sheet a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
-  // highlight the section in view
-  const links = [...document.querySelectorAll('.menu a')];
+  const links = [...document.querySelectorAll('.links a')];
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+  document.querySelectorAll('main > section[id]').forEach(s => spy.observe(s));
 
-  // reveal blocks as they enter
   const rv = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.rv').forEach(el => rv.observe(el));
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach((el, i) => {
+    if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 0.06 + 's';
+    rv.observe(el);
+  });
 })();
 </script>
 
@@ -357,7 +400,7 @@ try {
   [THREE, { mergeGeometries }] = await Promise.all([
     import('three'),
     import('three/addons/utils/BufferGeometryUtils.js'),
-    document.fonts.load('400 20px Jost').catch(() => {}),
+    document.fonts.load('500 20px "Inter Tight"').catch(() => {}),
   ]);
 } catch (e) {
   root.classList.add('ready', 'settled');
@@ -998,7 +1041,7 @@ async function build(renderer) {
     return Math.max((h / 2) / Math.tan(vf / 2), (w / 2) / Math.tan(hf / 2)) / fill;
   };
   const lift = { top: 0, mid: 0, end: 0 };
-  const NAV = 68;
+  const NAV = 64;
   // bounding boxes of what is on screen in each phase (plan sheet / whole house)
   const PLAN_BOX = [[-10.2, FFL, -10.4], [8.8, FFL, 3.4]];
   const HOUSE_BOX = [[-10.3, 0, -10.4], [9.8, 8.0, 3.4]];
