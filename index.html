@@ -15,8 +15,10 @@
 <meta name="theme-color" content="#f0f0ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -99,6 +101,13 @@
   .hero{position:relative;height:100vh;height:100svh;overflow:hidden}
   #scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s var(--ease)}
   .ready #scene{opacity:1}
+  .loader{position:absolute;left:50%;top:46%;width:96px;height:1px;margin-left:-48px;background:rgba(20,20,20,.08);overflow:hidden;
+          opacity:0;animation:ld-in .4s ease .35s forwards;transition:opacity .4s ease}
+  .loader i{position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--ink);transform:translateX(-100%);animation:ld 1.1s cubic-bezier(.6,0,.3,1) infinite;will-change:transform}
+  .ready .loader{opacity:0 !important;animation:none}
+  @keyframes ld-in{to{opacity:1}}
+  @keyframes ld{to{transform:translateX(250%)}}
+  @media (prefers-reduced-motion: reduce){ .loader i{animation:none;transform:translateX(75%)} }
   .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + var(--intro-gap, 40px));
          padding:0 var(--side);text-align:center;display:flex;flex-direction:column;align-items:center}
   .intro > *{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .8s var(--ease)}
@@ -243,6 +252,7 @@
 
 <main>
 <section class="hero" id="top">
+  <div class="loader" aria-hidden="true"><i></i></div>
   <canvas id="scene" role="img" aria-label="A house drawing itself as a floor plan, then turning into its front elevation"></canvas>
   <div class="intro">
     <h1><span class="muted">Drawings</span> drafted with care.</h1>
@@ -252,7 +262,7 @@
       <a class="btn btn--dark btn--cta" href="#contact">Start a project<span class="btn__icon"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
     </div>
   </div>
-  <noscript><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
+  <noscript><style>.loader{display:none}</style><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
 </section>
 
 <section class="sec" id="about">
@@ -400,8 +410,8 @@ try {
   [THREE, { mergeGeometries }] = await Promise.all([
     import('three'),
     import('three/addons/utils/BufferGeometryUtils.js'),
-    document.fonts.load('500 20px "Inter Tight"').catch(() => {}),
   ]);
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // let the page and the loader paint before the heavy setup
 } catch (e) {
   root.classList.add('ready', 'settled');
   msg('The drawing could not be loaded. Check your connection and refresh.');
@@ -1180,9 +1190,9 @@ async function build(renderer) {
     // ground beyond the plot: real grass, fading softly into the page; a paved footpath along the front
     const load = (url, rep) => loadTex(url).then(t => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); } return t; });
     const fadeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
-    const [lawnT, pavT, lawnPlotT, pavPlotT] = await Promise.all([
-      load('assets/lawn.jpg', [17, 19]), load('assets/paving.jpg', [34, 1.1]), load('assets/lawn.jpg', [2.2, 1.5]), load('assets/paving.jpg', [3.2, 3]),
-    ]);
+    const tl = (url, rep) => { const t = new THREE.TextureLoader().load(url, undefined, undefined, () => {});
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return t; };
+    const lawnT = tl('assets/lawn.jpg', [17, 19]), pavT = tl('assets/paving.jpg', [34, 1.1]), lawnPlotT = tl('assets/lawn.jpg', [2.2, 1.5]), pavPlotT = tl('assets/paving.jpg', [3.2, 3]);
     const GX0 = -34, GZ0 = -40, GW = 68, GH = 76;
     const groundA = fadeTex(256, 256, (g, w, h) => {
       const im = g.createImageData(w, h);
@@ -1209,8 +1219,8 @@ async function build(renderer) {
       me.rotation.x = -Math.PI / 2; me.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); me.receiveShadow = true; me.renderOrder = 3;
       scene.add(me); env.fade.push([m, 1]);
     };
-    if (lawnPlotT) { const t = lawnPlotT.clone(); t.needsUpdate = true; t.repeat.set(4.4, 3); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
-    if (pavPlotT) lay(1.4, 0.0, PLOT.x2 - 0.12, PLOT.y2, pavPlotT, 0.012, 0xffffff);
+    { const t = tl('assets/lawn.jpg', [4.4, 3]); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
+    lay(1.4, 0.0, PLOT.x2 - 0.12, PLOT.y2, pavPlotT, 0.012, 0xffffff);
   }
   {
     // the Margalla hills behind, in layers of mist
@@ -1400,9 +1410,10 @@ async function build(renderer) {
 
   /* ---------- framing: small and centred, lifted a touch for the caption ---------- */
   // plan: the plot lies on its side (front to the right); elevation: straight on
-  const TOP = { look: new THREE.Vector3(0, FFL, -7.6), w: 28.6, h: 16.0, theta: -Math.PI / 2 };
-  const FRONT = { look: new THREE.Vector3(0.6, 4.6, -1.0), w: 19.5, h: 10.8, phi: 1.44, theta: -0.3 };
-  const thetaAt = e => TOP.theta * (1 - e) + FRONT.theta * e - 0.18 * Math.sin(Math.PI * e);
+  const PIVOT = new THREE.Vector3(0, 4.0, -7.6);                    // the house turns about its own middle, which never moves on screen
+  const TOP = { look: PIVOT, w: 28.6, h: 16.0, theta: -Math.PI / 2 };
+  const FRONT = { look: PIVOT, w: 17.5, h: 10.8, phi: Math.PI / 2, theta: 0 };   // eye level, straight at the front
+  const thetaAt = e => TOP.theta * (1 - e) + FRONT.theta * e;
   const look = new THREE.Vector3();
   function place(phi, theta, r, lk) {
     const s = Math.sin(phi);
@@ -1454,28 +1465,28 @@ async function build(renderer) {
     const narrow = w < 700;
     const introH = $('.intro').offsetHeight;
     const gap = narrow ? 36 : 44, bottom = narrow ? 56 : 64;
-    let fill = narrow ? 0.86 : 0.44, endBox, group, xl = 0, xr = 0;
-    for (let i = 0; i < 8; i++) {                       // shrink until drawing + copy fit
-      rTop = fitR(TOP.w, TOP.h, Math.min(fill * 1.3, 0.9));
+    let fill = narrow ? 0.9 : 0.5, endBox, group, off = 0;
+    for (let i = 0; i < 14; i++) {
+      // final: the house and the copy centred as one group between the nav and the bottom
       rFront = fitR(FRONT.w, FRONT.h, fill);
       endBox = extent(HOUSE_PTS, pose(1), h);
       group = (endBox[1] - endBox[0]) + gap + introH;
-      xl = 1e9; xr = -1e9;                                  // the three-quarter view is wide: keep it on screen too
+      let xl = 1e9, xr = -1e9;
       for (const pt of WIDE_PTS) { const v = pt.clone().project(camera); xl = Math.min(xl, v.x); xr = Math.max(xr, v.x); }
-      if (group <= h - NAV - bottom - 24 && (xr - xl) / 2 <= 0.9) break;
-      fill *= 0.92;
+      if (group <= h - NAV - bottom - 24 && Math.max(-xl, xr) <= (narrow ? 0.84 : 0.94)) break;
+      fill *= 0.93;
     }
-    // final: drawing + copy centred as one group between the nav and the bottom
-    const groupTop = NAV + Math.max(12, (h - NAV - bottom - group) / 2);
-    lift.end = endBox[0] - groupTop;
-    lift.x = ((xl + xr) / 2) * (w / 2);
-    // start: the plan alone, centred in the same space
-    const planBox = extent(PLAN_PTS, pose(0), h);
-    lift.top = (planBox[0] + planBox[1]) / 2 - (NAV + (h - NAV - bottom) / 2);
-    // middle of the turn: the angled house is taller, so it glides lower (same size) to stay clear of the nav
-    const midBox = extent(HOUSE_PTS, pose(0.5), h);
-    lift.mid = Math.min((lift.top + lift.end) / 2, midBox[0] - (NAV + 20));
-    root.style.setProperty('--model-bottom', `${Math.round(endBox[1] - lift.end)}px`);
+    off = endBox[0] - (NAV + Math.max(12, (h - NAV - bottom - group) / 2));   // one constant screen offset for the whole turn
+    // start: as large as fits around the same centre; the turn in between must stay clear of the nav and on screen
+    rTop = rFront * 0.9;                                                         // about the size of the finished house
+    const fits = () => {
+      const [lo, hi] = extent(PLAN_PTS, pose(0), h); if (lo - off < NAV + 16 || hi - off > h - 16) return false;
+      for (const e of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) { const [l2, h2] = extent(HOUSE_PTS, pose(e), h); if (l2 - off < 4 || h2 - off > h - 4) return false; }
+      return true;
+    };
+    for (let k = 0; k < 40 && !fits(); k++) rTop *= 1.05;
+    lift.top = lift.mid = lift.end = off; lift.x = 0;
+    root.style.setProperty('--model-bottom', `${Math.round(endBox[1] - off)}px`);
     root.style.setProperty('--intro-gap', `${gap}px`);
   }
   // smooth path through start, middle and end offsets
@@ -1857,10 +1868,10 @@ async function build(renderer) {
     const fo = eSine(follow);
 
     const gain = hasHover ? 1 : 1.7;                                // phones: a touch more, still gentle
-    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.53);
+    const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.64);
     const theta = thetaAt(e) - fo * ptr.x * 0.13 * gain;
     look.lerpVectors(TOP.look, FRONT.look, e);
-    camera.setViewOffset(lastW, lastH, lift.x * e, liftAt(e), lastW, lastH);
+    camera.setViewOffset(lastW, lastH, 0, lift.end, lastW, lastH);
     place(phi, theta, lerp(rTop, rFront, e), look);
     renderer.render(scene, camera);
     if (settled && !reduced && !NO_REVEAL) reveal(dt, sec, !hasHover);
