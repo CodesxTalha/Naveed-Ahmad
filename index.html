@@ -149,13 +149,16 @@
 
   /* about */
   .about{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px}
-    .about > .panel p{font-size:clamp(18px,1.75vw,28px);line-height:1.35;letter-spacing:-.025em;color:var(--muted);max-width:30em}
+  .about__intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,2.4vw,40px);padding:clamp(10px,.9vw,14px);padding-right:clamp(20px,2.4vw,40px)}
+  .about__photo{width:100%;height:100%;min-height:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:10px;background:var(--bg)}
+  .about__text{align-self:center;padding:clamp(10px,1.4vw,24px) 0}
+  .about > .panel p{font-size:clamp(17px,1.45vw,24px);line-height:1.35;letter-spacing:-.025em;color:var(--muted);max-width:30em}
   .about > .panel p b{font-weight:400;color:var(--ink)}
   .about > .panel p + p{margin-top:.8em}
   .stats{display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
-  .stat{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-  .stat strong{font-weight:500;font-size:clamp(32px,4vw,64px);line-height:.95;letter-spacing:-.05em}
-  .stat span{font-size:clamp(13px,1vw,15px);line-height:1.35;color:var(--muted);text-align:right}
+  .stat{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(18px,1.8vw,28px) clamp(20px,2.2vw,36px)}
+  .stat strong{font-weight:500;font-size:clamp(28px,2.6vw,44px);line-height:1;letter-spacing:-.045em}
+  .stat span{font-size:clamp(14px,1.05vw,16px);font-weight:500;line-height:1.35;letter-spacing:-.01em;color:#4a4a48;text-align:right}
 
   /* services */
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none}
@@ -295,6 +298,7 @@
     .nav{background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
     .about{grid-template-columns:1fr}
+    .about__intro{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
     .stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
     .stat{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px}
     .stat span{text-align:left}
@@ -313,6 +317,9 @@
     .sec:first-of-type{padding-top:80px}
     .cards{grid-template-columns:1fr}
     .stats{grid-template-columns:1fr}
+    .about__intro{grid-template-columns:1fr;padding:10px 10px 4px}
+    .about__photo{aspect-ratio:1;height:auto}
+    .about__text{padding:6px 10px 16px}
     .stat{flex-direction:row;align-items:flex-end;justify-content:space-between}
     .stat span{text-align:right}
     .roles .tag{display:none}
@@ -383,9 +390,12 @@
   <div class="col">
     <header class="head rv"><div><span class="head__no">01 — About</span><h2 class="title"><span class="muted">About</span> me.</h2></div><p class="head__sub">Four years at the drawing board, in studio practice and for private clients.</p></header>
     <div class="about rv">
-      <div class="panel">
+      <div class="panel about__intro">
+        <img class="about__photo" src="assets/about/naveed-1000.webp" srcset="assets/about/naveed-640.webp 640w, assets/about/naveed-1000.webp 1000w" sizes="(max-width: 860px) 40vw, 22vw" width="1000" height="1250" alt="Naveed Ahmad" loading="lazy" decoding="async">
+        <div class="about__text">
         <p>I'm Naveed Ahmad, an <b>architectural and interior draftsman</b> based in Islamabad. For four years I've drafted drawings in AutoCAD, first at <b>Falcon Real Estate</b> in Rawalpindi and now at <b>AenZay Interior &amp; Architects</b>.</p>
         <p>Alongside studio work I take on freelance projects: house plans, elevations, submission sets and interior details, with SketchUp models when you want to see the space before it's built.</p>
+        </div>
       </div>
       <div class="stats">
         <div class="panel stat"><strong>4 yrs</strong><span>AutoCAD<br>drafting</span></div>
