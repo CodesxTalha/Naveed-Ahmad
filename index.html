@@ -1724,14 +1724,17 @@ async function build(renderer) {
       depthTest: false, depthWrite: false,
     });
     const compMat = new THREE.ShaderMaterial({
-      uniforms: { draw: { value: rtDraw.texture }, mask: { value: null }, res: { value: new THREE.Vector2(1, 1) } },
+      uniforms: { draw: { value: rtDraw.texture }, mask: { value: null }, res: { value: new THREE.Vector2(1, 1) }, box: { value: new THREE.Vector4(0, 0, 1, 1) }, fade: { value: 120 } },
       vertexShader: VS,
       fragmentShader: `
-        uniform sampler2D draw, mask; uniform vec2 res; varying vec2 vUv;
+        uniform sampler2D draw, mask; uniform vec2 res; uniform vec4 box; uniform float fade; varying vec2 vUv;
         void main(){
+          // full on the house, easing out to nothing a short way beyond it
+          vec2 p = vUv * res, d2 = max(max(box.xy * res - p, p - box.zw * res), 0.);
+          float near = 1. - smoothstep(0., fade, length(d2));
           float m = texture2D(mask, vUv).r;
-          float a = smoothstep(0.3, 0.42, m);
-          float rim = smoothstep(0.2, 0.27, m) * (1. - smoothstep(0.27, 0.34, m));
+          float a = smoothstep(0.3, 0.42, m) * near;
+          float rim = smoothstep(0.2, 0.27, m) * (1. - smoothstep(0.27, 0.34, m)) * near;
           vec3 c = texture2D(draw, vUv).rgb;
           vec2 g = abs(fract(vUv * res / 28. - 0.5) - 0.5) * 28.;                  // faint drafting grid
           c *= 1. - 0.05 * (1. - smoothstep(0., 1.2, min(g.x, g.y)));
@@ -1760,6 +1763,8 @@ async function build(renderer) {
     let sweepAt = -1, energy = 0;
     const v3 = new THREE.Vector3();
     const proj = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2, (v3.y + 1) / 2]; };
+    const BOXPTS = [];
+    for (const bx of [PLOT.x1, PLOT.x2]) for (const by of [0, FFB + 6.25]) for (const bz of [PLOT.y1, PLOT.y2]) BOXPTS.push([bx, by, bz]);
 
     return function step(dt, sec, isTouch) {
       if (!built) { buildDrawing(); sweepAt = sec + 0.5; }
@@ -1768,7 +1773,13 @@ async function build(renderer) {
       if (rtDraw.width !== size.x || rtDraw.height !== size.y) rtDraw.setSize(size.x, size.y);
       if (mA.width !== mw || mA.height !== mh) { mA.setSize(mw, mh); mB.setSize(mw, mh); }
 
-      let on = pt.inside && sec - pt.last < (isTouch ? 0.6 : 1e9) ? 1 : 0;
+      let bx0 = 1, by0 = 1, bx1 = 0, by1 = 0;
+      for (const [hx, hy, hz] of BOXPTS) { const [u, v] = proj(hx, hy, hz); bx0 = Math.min(bx0, u); by0 = Math.min(by0, v); bx1 = Math.max(bx1, u); by1 = Math.max(by1, v); }
+      const fadePx = Math.min(size.x, size.y) * 0.14;
+      compMat.uniforms.box.value.set(bx0, by0, bx1, by1); compMat.uniforms.fade.value = fadePx;
+      const nearAt = (u, v) => { const dx = Math.max(bx0 - u, u - bx1, 0) * size.x, dy = Math.max(by0 - v, v - by1, 0) * size.y;
+        return 1 - sstep(0, fadePx * 1.4, Math.hypot(dx, dy)); };
+      let on = pt.inside && sec - pt.last < (isTouch ? 0.6 : 1e9) ? nearAt(pt.x, pt.y) : 0;
       let x = pt.x, y = pt.y;
       if (isTouch && !on && sec - pt.last > 6 && sec > sweepAt + 9) sweepAt = sec;
       const k = (sec - sweepAt) / 2.6;
@@ -1778,7 +1789,7 @@ async function build(renderer) {
         x = lerp(ax, bx, e2); y = lerp(ay, by, e2) + Math.sin(k * Math.PI * 2) * 0.05; on = 1;
         if (k < 0.02) { pt.px = x; pt.py = y; }
       }
-      energy = on ? 1 : energy * Math.exp(-dt * 1.5);
+      energy = on > 0.01 ? 1 : energy * Math.exp(-dt * 1.5);
       if (energy < 0.004) { pt.px = x; pt.py = y; return; }
 
       // mask
