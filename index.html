@@ -35,8 +35,8 @@
     --line:rgba(20,20,20,.1);
     --font:"Inter Tight",system-ui,-apple-system,sans-serif;
     --ease:cubic-bezier(.2,.7,.2,1);
-    --side:clamp(20px,4vw,48px);
-    --wide:960px;
+    --side:clamp(20px,5vw,96px);
+    --wide:1680px;
     --nav:64px;
     /* aliases used by the scene */
     --paper:var(--bg);
@@ -182,7 +182,7 @@
                 background:var(--bg);color:var(--muted);transition:background-color .25s ease,color .25s ease}
   .chips button:hover{color:var(--ink)}
   .chips button[aria-pressed="true"]{background:var(--ink);color:#fafafa}
-  .stage{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  .stage{position:relative;aspect-ratio:16/10;max-height:min(78vh,860px);width:100%;border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
   .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(10px,2.4vw,28px);opacity:0;transition:opacity .45s ease}
   .stage img.is-3d{object-fit:cover;padding:0}
   .stage img.on{opacity:1}
@@ -445,7 +445,8 @@
       const s = src(room, view), my = ++seq, back = front === a ? b : a;
       back.classList.toggle('is-3d', view === '3D view');
       back.alt = `${room}: ${view === '3D view' ? '3D view' : view.toLowerCase() + ' drawing'}`;
-      const done = () => { if (my !== seq) return; back.classList.add('on'); front.classList.remove('on'); front = back;
+      const done = () => { if (my !== seq || front === back) return;   // stale, or already shown (load and complete can both report)
+        back.onload = null; back.classList.add('on'); front.classList.remove('on'); front = back;
         Object.values(data.rooms[room]).forEach(n => { const i = new Image(); i.src = `assets/work/${n}.webp`; }); };   // the rest of this room, ready to switch
       back.onload = done; back.src = s; if (back.complete && back.naturalWidth) done();
       cap.textContent = rooms.length > 1 ? `${room} · ${view}` : view;
