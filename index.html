@@ -110,17 +110,6 @@
   .intro p b{font-weight:400;color:var(--ink)}
   .actions{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
-  .callouts{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease .5s}
-  .settled .callouts{opacity:1}
-  .callouts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .callouts path{fill:none;stroke:rgba(20,20,20,.32);stroke-width:1}
-  .callouts circle{fill:#141414}
-  .co{position:absolute;transform:translateY(-50%);font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;letter-spacing:.01em;
-      text-shadow:0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg)}
-  .co b{display:block;font-weight:500;font-size:12px;color:var(--ink);letter-spacing:-.005em}
-  .co{padding:5px 9px;border-radius:7px;background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .co.l{text-align:right}
-  @media (max-width: 980px){ .callouts{display:none} }
 
   /* ---------- Sections ---------- */
   .sec{display:flex;justify-content:center;padding:0 var(--side) 128px}
@@ -263,7 +252,6 @@
       <a class="btn btn--dark btn--cta" href="#contact">Start a project<span class="btn__icon"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
     </div>
   </div>
-  <div class="callouts" aria-hidden="true"><svg></svg></div>
   <noscript><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
 </section>
 
@@ -947,10 +935,10 @@ async function build(renderer) {
     frame:  mat(0x3d3d3b, { back: 0.22 }),
   };
   M.glass.emissiveMap = M.glass.map;
-  new THREE.TextureLoader().load('assets/concrete.jpg', t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3, 1 / 3);
+  const concreteReady = (t) => {
+    if (!t) return; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3, 1 / 3);
     M.white.map = t; M.white.needsUpdate = true;
-  });
+  };
   const EDGE = new THREE.LineBasicMaterial({ color: 0x1e1e1d, transparent: true, opacity: 0.38, clippingPlanes: [cut] });
   const fading = [M.plinth];        // fade in with the plan
   fading.forEach(m => { m.transparent = true; m.opacity = 0; });
@@ -1177,10 +1165,15 @@ async function build(renderer) {
 
   /* ---------- surroundings: street, Margalla hills, trees, shrubs, uplights ---------- */
   const env = { fade: [], grow: [], glow: [] };
+  queueMicrotask(() => loadTex('assets/concrete.jpg').then(concreteReady));
+  const loadTex = (url, tries = 4) => new Promise(res => {
+    const go = n => new THREE.TextureLoader().load(n < tries ? url : url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; res(t); },
+      undefined, () => (n > 1 ? setTimeout(() => go(n - 1), 900 * (tries - n + 1)) : res(null)));
+    go(tries);
+  });
   {
     // ground beyond the plot: real grass, fading softly into the page; a paved footpath along the front
-    const load = (url, rep) => new Promise(res => new THREE.TextureLoader().load(url, t => {
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); res(t); }, undefined, () => res(null)));
+    const load = (url, rep) => loadTex(url).then(t => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); } return t; });
     const fadeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
     const [lawnT, pavT, lawnPlotT, pavPlotT] = await Promise.all([
       load('assets/lawn.jpg', [17, 19]), load('assets/paving.jpg', [34, 1.1]), load('assets/lawn.jpg', [2.2, 1.5]), load('assets/paving.jpg', [3.2, 3]),
@@ -1240,13 +1233,13 @@ async function build(renderer) {
   }
   {
     // trees and shrubs: photo-real cut-outs baked from scanned CC0 models (Poly Haven), standing upright and turning to face the camera
-    const SPR = { tree_0: [1.2016, 0.4847], tree_1: [1.1984, 0.2727], tree_2: [1.3766, 0.6773], shrub_0: [3.543, 0.4873], shrub_1: [3.6172, 0.5085] };
+    const SPR = { tree_0: [0.64, 0.4477], tree_1: [0.9433, 0.3847], tree_2: [0.78, 0.6987], shrub_0: [3.543, 0.4873], shrub_1: [3.6172, 0.5085] };
     const mats = {};
-    await Promise.all(Object.keys(SPR).map(k => new Promise(res => new THREE.TextureLoader().load(`assets/${k}.png`, t => {
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-      mats[k] = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.42, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.62, color: 0x9a9a9a });
-      mats[k].userData.depth = new THREE.MeshDepthMaterial({ map: t, alphaTest: 0.42, depthPacking: THREE.RGBADepthPacking });
-      res(); }, undefined, res))));
+    await Promise.all(Object.keys(SPR).map(k => loadTex(`assets/${k}.png`).then(t => {
+      if (!t) return;
+      mats[k] = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, color: 0xa8a8a8 });
+      mats[k].userData.depth = new THREE.MeshDepthMaterial({ map: t, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking });
+    })));
     env.sprites = [];
     const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
       const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(30,32,26,.5)'); gr.addColorStop(1, 'rgba(30,32,26,0)');
@@ -1263,17 +1256,11 @@ async function build(renderer) {
       m.userData.h = h; m.scale.y = 0.0001; scene.add(m); env.sprites.push(m);
       if (shade) { const b = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.55, w * 0.42), blobM); b.rotation.x = -Math.PI / 2; b.position.set(x, 0.008 + y, z); scene.add(b); }
     };
-    put('tree_0', -7.0, 5.0, 4.6);                         // lawn
-    put('tree_2', -13.5, -3.0, 7.0, 0, true);              // framing the house
-    put('tree_1', 13.5, -11.0, 7.2);
-    put('tree_0', 6.2, -20.6, 8.6, 0, true);               // behind, over the roof
-    put('tree_2', -4.5, -20.4, 7.6);
-    put('tree_1', -20, -16, 9.0, 0, false, false);          // further off, softened by the haze
-    put('tree_0', 17, -14, 10, 0, true, false);
-    put('tree_1', 25, -28, 11, 0, true, false);
-    for (const [k, x, h] of [['shrub_0', -5.6, 1.25], ['shrub_1', -1.9, 1.15]]) put(k, x, 5.62, h, 0.3);   // hedge in the planter
-    put('shrub_1', 7.0, 5.65, 1.0, 0.2, true);
-    put('shrub_0', -5.2, 0.75, 0.85, 0, false);           // foundation planting
+    put('tree_1', -12.6, -7.5, 9.2);                       // left, on the neighbour's lawn, framing the house
+    put('tree_0', 11.2, -2.5, 9.4, 0, true);               // right, beyond the driveway
+    put('tree_2', -3.8, -20.7, 10.0);                      // behind, rising over the roof
+    put('tree_0', 6.4, -20.9, 8.4);
+    for (const [k, x, h] of [['shrub_0', -5.4, 1.2], ['shrub_1', -2.0, 1.1]]) put(k, x, 5.62, h, 0.3, false, false);   // hedge in the planter
   }
   {
     // warm wall-washers at the base of the facade, and downlights under the box
@@ -1701,44 +1688,6 @@ async function build(renderer) {
     };
   })();
 
-  /* ---------- callouts: leader lines from parts of the house to short notes at the sides ---------- */
-  const callouts = (() => {
-    const box = $('.callouts'), svg = box.querySelector('svg');
-    const NOTES = [
-      ['l', [0, FFB + 4.6, 0.2],      'Stone stair tower', 'Slit window, 33\' high'],
-      ['l', [-4.6, FFB + 0.95, 0.02], 'Glass balcony', 'Frameless, 3\'-6" rail'],
-      ['l', [-4.2, FFL + 1.7, 0.12],  'Drawing room', '17\'6" × 18\'0"'],
-      ['l', [-3.6, 0.6, 6.1],         'Front lawn', '20\' setback'],
-      ['r', [5.6, FFB + 2.3, 1.25],   'Cantilevered bedroom', 'Projects 4\' over the porch'],
-      ['r', [3.1, FFB + 1.2, 1.62],   'Aluminium fins', '1\'-2" centres'],
-      ['r', [4.2, 1.0, -3.0],         'Car porch', 'Two cars, 17\'6" × 18\''],
-      ['r', [5.2, 1.2, 6.12],         'Sliding gate', 'Steel slats'],
-    ];
-    const els = NOTES.map(([side, , t, sub]) => {
-      const d = document.createElement('div'); d.className = 'co ' + side; d.innerHTML = `<b>${t}</b>${sub}`; box.appendChild(d); return d;
-    });
-    const v = new THREE.Vector3();
-    return on => {
-      if (!on || innerWidth <= 980) return;
-      const w = innerWidth, h = innerHeight;
-      const px = p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h]; };
-      let lx = 1e9, rx = -1e9;
-      for (const X of [PLOT.x1, PLOT.x2]) for (const Y of [0, FFB + 6.2]) for (const Z of [PLOT.y2, -16.5]) { const [x] = px([X, Y, Z]); lx = Math.min(lx, x); rx = Math.max(rx, x); }
-      const L = Math.max(150, lx - 36), R = Math.min(w - 150, rx + 36);
-      let paths = '';
-      const lastY = { l: -1e9, r: -1e9 };
-      NOTES.forEach(([side, p], i) => {
-        const [ax, ay] = px(p);
-        const y = Math.max(ay, lastY[side] + 40); lastY[side] = y;
-        const x = side === 'l' ? L : R, kx = side === 'l' ? x + 14 : x - 14;
-        paths += `<path d="M${ax},${ay} L${kx},${y} L${side === 'l' ? x + 4 : x - 4},${y}"/><circle cx="${ax}" cy="${ay}" r="2"/>`;
-        const el = els[i]; el.style.top = y + 'px';
-        if (side === 'l') { el.style.right = (w - x) + 'px'; el.style.left = 'auto'; } else { el.style.left = x + 'px'; el.style.right = 'auto'; }
-      });
-      svg.innerHTML = paths;
-    };
-  })();
-
   /* ---------- timeline ----------
      0.0 – 1.9 s  walls draw themselves along their length
      1.2 – 2.4 s  plan line-work, porch and base fade in
@@ -1785,7 +1734,7 @@ async function build(renderer) {
     if (scene.fog) { const d = camera.position.distanceTo(look); scene.fog.near = d * 0.92; scene.fog.far = d * (2.9 - 1.2 * envA); }
     for (const m of env.glow) m.opacity = 0.75 * lit;
     M.glass.emissiveIntensity = 0.2 + 0.75 * lit;
-    if (callouts) callouts(settled);
+
     contactMat.opacity = 0.32 * f;
 
     if (p >= 1 && !settled) { settled = true; root.classList.add('settled'); }
