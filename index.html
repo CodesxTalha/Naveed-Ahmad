@@ -1235,7 +1235,7 @@ async function build(renderer) {
     // trees and shrubs: photo-real cut-outs baked from scanned CC0 models (Poly Haven), standing upright and turning to face the camera
     const SPR = { tree_0: [0.64, 0.4477], tree_1: [0.9433, 0.3847], tree_2: [0.78, 0.6987], shrub_0: [3.543, 0.4873], shrub_1: [3.6172, 0.5085] };
     const mats = {};
-    await Promise.all(Object.keys(SPR).map(k => loadTex(`assets/${k}.png`).then(t => {
+    await Promise.all(Object.keys(SPR).map(k => loadTex(`assets/${k}.png?v=2`).then(t => {
       if (!t) return;
       mats[k] = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, color: 0xa8a8a8 });
       mats[k].userData.depth = new THREE.MeshDepthMaterial({ map: t, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking });
