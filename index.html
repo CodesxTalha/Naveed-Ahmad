@@ -234,15 +234,12 @@
   .case__facts div:last-child{padding-bottom:0}
   .case__facts dt{font-size:clamp(13px,.95vw,15px);color:var(--muted)}
   .case__facts dd{font-size:clamp(14px,1.1vw,17px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
-  .stage figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;
-                    background:rgba(250,250,250,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);pointer-events:none}
-  .proj + .proj{margin-top:0}
   @media (max-width: 1000px){
     .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "rooms" "stage" "views" "more"}
     .stage:has(.case.on){aspect-ratio:auto;min-height:0}
     .case{position:relative;inset:auto;display:none}
     .case.on{display:block}
-    .stage:has(.case.on) > img, .stage:has(.case.on) > figcaption{display:none}
+    .stage:has(.case.on) > img{display:none}
     .case__grid{grid-template-columns:1fr}
     .teaser{min-height:0;margin-top:16px}
     .proj__head{padding:4px 4px 0}
@@ -438,7 +435,7 @@
         <dl class="proj__facts"><div><dt>Sheets</dt><dd>245</dd></div><div><dt>Floors</dt><dd>2</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
       </div>
       <div class="pick proj__rooms"><h4 class="pick__h">Room</h4><div class="pick__list" role="group" aria-label="Room"></div></div>
-      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
+      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"></figure>
       <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
       <div class="teaser">
         <div><span class="teaser__eyebrow">Case study</span><p class="teaser__title">One house, drawn room by room, wall by wall.</p><p class="teaser__text">How 245 sheets take a two-storey home from its floor plans to the finish on every wall, so a site team can build it without guessing.</p></div>
@@ -476,7 +473,7 @@
         <div><h3>Ground-floor lounge, Islamabad</h3><p>Interior detail set: layout, ceiling and wall elevations</p></div>
         <dl class="proj__facts"><div><dt>Sheets</dt><dd>8</dd></div><div><dt>Room</dt><dd>15&#8242; &times; 23&#8242;</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
       </div>
-      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
+      <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"></figure>
       <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
       <div class="teaser">
         <div><span class="teaser__eyebrow">Case study</span><p class="teaser__title">A lounge detailed down to the media wall.</p><p class="teaser__text">Eight sheets that settle the furniture, floor, ceiling and every wall of a ground-floor lounge, with the media wall as its centrepiece.</p></div>
@@ -558,7 +555,7 @@
   // work viewers: rooms × views, cross-fading between two stacked images
   document.querySelectorAll('.proj').forEach(el => {
     const data = JSON.parse(el.dataset.proj), rooms = Object.keys(data.rooms);
-    const [a, b] = el.querySelectorAll('.stage img'), cap = el.querySelector('figcaption');
+    const [a, b] = el.querySelectorAll('.stage img');
     const roomsEl = rooms.length > 1 ? el.querySelector('.proj__rooms .pick__list') : null, viewsEl = el.querySelector('.proj__views .pick__list');
     if (!roomsEl) el.querySelector('.proj__rooms')?.remove();
     let room = rooms[0], view = '3D view', front = a, seq = 0;
@@ -581,7 +578,6 @@
         back.onload = null; back.classList.add('on'); front.classList.remove('on'); front = back;
         Object.values(data.rooms[room]).forEach(n => { const i = new Image(); i.src = `assets/work/${n}.webp`; }); };   // the rest of this room, ready to switch
       back.onload = done; back.src = s; if (back.complete && back.naturalWidth) done();
-      cap.textContent = rooms.length > 1 ? `${room} · ${view}` : view;
       for (const btn of roomsEl ? roomsEl.children : []) btn.setAttribute('aria-pressed', btn.dataset.v === room);
       for (const btn of viewsEl.children) btn.setAttribute('aria-pressed', btn.dataset.v === view);
     };
