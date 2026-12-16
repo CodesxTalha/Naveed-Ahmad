@@ -420,109 +420,120 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * 
    The house — plan units are metres; x → east, y → south.
    World: X = x, Z = y, Y = up. The front faces south (+y).
    ========================================================= */
-const FFL = 0.6;            // ground floor level
+const FFL = 0.6;            // ground floor level (2 ft plinth)
 const FFB = FFL + 3.3;      // first floor base
 const CUT = FFL + 1.2;      // plan section height
+
+/* A 1-kanal plot (50 × 90 ft = 15.24 × 27.43 m), Islamabad.
+   x: -7.62 … 7.62 (west → east), y: 6.1 (front boundary) … -21.33 (rear).
+   The house sits back 20 ft behind a lawn and a driveway; front face at y = 0. */
+const PLOT = { x1: -7.62, x2: 7.62, y1: -21.33, y2: 6.1 };
+const HX1 = -6.85, HX2 = 6.85, HY2 = -19.5;     // covered area
 
 // window / opening presets: s = sill, h = head (above the wall's base)
 const W = (s, h, o = {}) => ({ s, h, glass: true, cols: 1, rows: [], ...o });
 const V = (h = 2.2) => ({ s: 0, h });                // void (door or passage)
+const D2 = (h = 2.7) => ({ s: 0, h, glass: true, door2: true, cols: 2, rows: [] });
 
-const gf = o => ({ base: FFL, t: 0.3, ext: true, mat: 'white', ...o });
-const gi = o => ({ base: FFL, t: 0.15, ext: false, h: 3.0, mat: 'white', extend: true, ...o });
-const ff = o => ({ base: FFB, t: 0.25, ext: true, mat: 'white', ...o });
+const gf = o => ({ base: FFL, t: 0.23, ext: true, h: 3.3, mat: 'white', ...o });
+const gi = o => ({ base: FFL, t: 0.12, ext: false, h: 3.0, mat: 'white', ...o });
+const ff = o => ({ base: FFB, t: 0.23, ext: true, h: 3.0, mat: 'white', ...o });
+const bw = o => ({ base: 0, t: 0.23, ext: true, h: 2.1, mat: 'white', ...o });
 
 const GROUND = [
-  // exterior, drawn in order around the house
-  gf({ x1: -8.4, y1: -10, x2: 7.8, y2: -10, out: -1, h: 3.3, extend: true,
-       ops: [[-7.6, -5.8, W(0.9, 2.3, { cols: 2 })], [-4.2, -1.2, W(0.9, 2.3, { cols: 3 })], [1.6, 4.2, W(1.05, 2.3, { cols: 2 })], [5.6, 6.6, W(1.6, 2.2)]] }),
-  gf({ x1: 7.8, y1: -10, x2: 7.8, y2: -6, out: 1, h: 3.3 }),
-  gf({ x1: 7.8, y1: -6, x2: 8.4, y2: -6, out: -1, h: 3.0, extend: true }),
-  gf({ x1: 8.4, y1: -6, x2: 8.4, y2: 0.6, out: 1, h: 3.0, ops: [[-4.5, -1.5, W(0.9, 2.3, { cols: 2 })]] }),
-  gf({ x1: 2.95, y1: 0.6, x2: 8.4, y2: 0.6, out: 1, h: 3.0, extend: true, zones: [[8.0, 8.7, 'grey']],
-       ops: [[3.55, 4.45, W(1.75, 2.3)], [5.85, 7.7, W(1.75, 2.3, { cols: 2 })]] }),
-  gf({ x1: 2.95, y1: 0.2, x2: 2.95, y2: 0.6, out: -1, h: 3.3, mat: 'grey' }),
-  gf({ x1: 0.85, y1: 0.2, x2: 2.95, y2: 0.2, out: 1, h: 3.3, extend: true, mat: 'grey', ops: [[1.07, 1.6, W(0.47, 2.27, { rows: [1.75] })]] }),
-  gf({ x1: 0.85, y1: -1.0, x2: 0.85, y2: 0.2, out: -1, h: 3.3, mat: 'grey' }),
-  gf({ x1: -2.5, y1: -1.0, x2: 0.85, y2: -1.0, out: 1, h: 3.3, extend: true, mat: 'siding',
-       ops: [[-2.35, -1.8, W(0.1, 2.3, { rows: [1.75] })], [-1.67, 0.02, { s: 0, h: 2.3, glass: true, door2: true, cols: 2, rows: [] }], [0.15, 0.75, W(0.1, 2.3, { rows: [1.75] })]] }),
-  gf({ x1: -2.5, y1: -1.0, x2: -2.5, y2: 0, out: 1, h: 3.3 }),
-  gf({ x1: -8.4, y1: 0, x2: -2.5, y2: 0, out: 1, h: 3.3, extend: true, zones: [[-8.7, -7.95, 'grey']],
-       ops: [[-7.95, -5.75, W(0.05, 2.6, { cols: 2, rows: [1.95], band: 'siding' })], [-3.35, -2.85, W(0.45, 2.25)]] }),
-  gf({ x1: -8.4, y1: -10, x2: -8.4, y2: 0, out: -1, h: 3.3, ops: [[-9.6, -8.4, W(0.9, 2.3)], [-3.4, -2.6, V()]] }),
-  gf({ x1: -9.8, y1: -8, x2: -8.4, y2: -8, out: -1, h: 2.6, extend: true, mat: 'grey' }),
-  gf({ x1: -9.8, y1: -8, x2: -9.8, y2: -1.5, out: -1, h: 2.6, mat: 'grey', ops: [[-5.2, -4.0, W(1.2, 2.2)]] }),
-  gf({ x1: -9.8, y1: -1.5, x2: -8.4, y2: -1.5, out: 1, h: 2.6, extend: true, mat: 'grey', ops: [[-9.18, -8.6, W(1.8, 2.3)]] }),
+  // exterior
+  gf({ x1: HX1, y1: 0, x2: -1.5, y2: 0, out: 1, extend: true, ops: [[-5.9, -2.45, W(0.6, 2.75, { cols: 3, rows: [2.2] })]] }),
+  gf({ x1: -1.5, y1: 0, x2: 1.5, y2: 0, out: 1, t: 0.36, mat: 'stone', ops: [[-1.05, 1.05, V(2.95)]] }),
+  gf({ x1: -1.5, y1: -1.5, x2: 1.5, y2: -1.5, out: 1, ops: [[-1.32, -0.98, W(0.1, 2.7)], [-0.8, 0.8, D2()], [0.98, 1.32, W(0.1, 2.7)]] }),
+  gf({ x1: 1.5, y1: -5.5, x2: 1.5, y2: 0, out: 1, ops: [[-4.6, -3.2, W(0.9, 2.4, { cols: 2 })]] }),
+  gf({ x1: 1.5, y1: -5.5, x2: HX2, y2: -5.5, out: 1, extend: true, ops: [[2.2, 3.7, W(1.0, 2.4, { cols: 2 })], [4.9, 5.85, V(2.3)]] }),
+  gf({ x1: HX2, y1: HY2, x2: HX2, y2: -5.5, out: 1,
+       ops: [[-18.7, -17.6, W(1.5, 2.4)], [-15.4, -13.0, W(1.05, 2.4, { cols: 2 })], [-10.6, -8.9, W(0.9, 2.4, { cols: 2 })]] }),
+  gf({ x1: HX1, y1: HY2, x2: HX2, y2: HY2, out: -1, extend: true,
+       ops: [[-6.0, -4.9, W(1.6, 2.4)], [-3.4, -2.1, W(1.0, 2.4)], [-0.6, 0.8, W(1.0, 2.4)], [3.6, 5.2, W(1.0, 2.4, { cols: 2 })]] }),
+  gf({ x1: HX1, y1: HY2, x2: HX1, y2: 0, out: -1,
+       ops: [[-18.6, -17.5, W(1.6, 2.4)], [-15.2, -12.8, W(0.9, 2.5, { cols: 2 })], [-10.2, -6.8, W(0.9, 2.5, { cols: 3 })], [-4.0, -1.6, W(0.9, 2.5, { cols: 2 })]] }),
+  gf({ x1: -1.5, y1: -1.5, x2: -1.5, y2: 0, out: 1 }),
   // interior
-  gi({ x1: -8.4, y1: -5.5, x2: -5.0, y2: -5.5, ops: [[-6.1, -5.2, V()]] }),
-  gi({ x1: -5.0, y1: -10, x2: -5.0, y2: -5.5, extend: false }),
-  gi({ x1: -2.5, y1: -5.5, x2: 0.85, y2: -5.5 }),
-  gi({ x1: -2.5, y1: -5.5, x2: -2.5, y2: -1.0, extend: false, ops: [[-2.8, -1.2, V(2.5)]] }),
-  gi({ x1: -2.5, y1: -3.0, x2: 2.95, y2: -3.0, ops: [[-0.3, 0.75, V(2.5)], [1.4, 2.2, V()]] }),
-  gi({ x1: 0.85, y1: -5.5, x2: 0.85, y2: -3.0, extend: false }),
-  gi({ x1: 0.85, y1: -5.5, x2: 5.03, y2: -5.5, ops: [[3.3, 4.7, V(2.5)]] }),
-  gi({ x1: 2.95, y1: -5.5, x2: 2.95, y2: -1.0, extend: false, ops: [[-2.8, -1.3, V(2.5)]] }),
-  gi({ x1: 0.85, y1: -1.0, x2: 5.03, y2: -1.0, ops: [[1.3, 2.1, V()], [3.4, 4.2, V()]] }),
-  gi({ x1: 2.95, y1: -1.0, x2: 2.95, y2: 0.2, extend: false, mat: 'grey' }),
-  gi({ x1: 5.03, y1: -10, x2: 5.03, y2: 0.6, extend: false, ops: [[-4.6, -3.8, V()]] }),
-  gi({ x1: 5.03, y1: -6, x2: 7.8, y2: -6, ops: [[5.4, 6.2, V()]] }),
+  gi({ x1: HX1, y1: -5.5, x2: 1.5, y2: -5.5, ops: [[-3.3, -2.3, V()], [-1.25, 1.25, V(2.7)]] }),
+  gi({ x1: -1.5, y1: -5.5, x2: -1.5, y2: -1.5, ops: [[-3.9, -2.9, V()]] }),
+  gi({ x1: -1.5, y1: -11.5, x2: -1.5, y2: -5.5, ops: [[-9.7, -6.1, V(2.7)]] }),
+  gi({ x1: 1.5, y1: -11.5, x2: 1.5, y2: -5.5, ops: [[-7.6, -6.2, V(2.4)]] }),
+  gi({ x1: 1.5, y1: -8.0, x2: HX2, y2: -8.0, ops: [[2.1, 3.0, V()]] }),
+  gi({ x1: 4.2, y1: -8.0, x2: 4.2, y2: -5.5, ops: [[-7.7, -6.9, V()]] }),
+  gi({ x1: HX1, y1: -11.5, x2: HX2, y2: -11.5, ops: [[-2.7, -1.8, V()], [-1.2, 1.2, V(2.7)]] }),
+  gi({ x1: -1.5, y1: HY2, x2: -1.5, y2: -11.5 }),
+  gi({ x1: 3.0, y1: -16.5, x2: 3.0, y2: -11.5, ops: [[-14.9, -13.1, V(2.4)]] }),
+  gi({ x1: HX1, y1: -16.5, x2: HX2, y2: -16.5, ops: [[-5.9, -5.1, V()], [-2.6, -1.8, V()], [-0.7, 0.2, V()], [4.6, 5.4, V()]] }),
+  gi({ x1: -4.0, y1: HY2, x2: -4.0, y2: -16.5 }),
+  gi({ x1: 2.0, y1: HY2, x2: 2.0, y2: -16.5 }),
+  // boundary walls
+  bw({ x1: PLOT.x1, y1: PLOT.y1, x2: PLOT.x1, y2: PLOT.y2, out: -1 }),
+  bw({ x1: PLOT.x2, y1: PLOT.y1, x2: PLOT.x2, y2: PLOT.y2, out: 1 }),
+  bw({ x1: PLOT.x1, y1: PLOT.y1, x2: PLOT.x2, y2: PLOT.y1, out: -1, extend: true }),
+  bw({ x1: PLOT.x1, y1: PLOT.y2, x2: 1.25, y2: PLOT.y2, out: 1, h: 1.2, extend: true }),
+  bw({ x1: 6.75, y1: PLOT.y2, x2: PLOT.x2, y2: PLOT.y2, out: 1, h: 1.2, extend: true }),
 ];
 
 const UPPER = [
-  // A — two-storey wing, left
-  ff({ x1: -8.4, y1: 0, x2: -2.5, y2: 0, out: 1, h: 2.85, extend: true, zones: [[-8.7, -7.95, 'grey']],
-       ops: [[-7.95, -5.75, W(0.2, 2.45, { cols: 2, rows: [1.75], band: 'siding' })], [-5.45, -2.75, W(1.7, 2.45, { cols: 3 })]] }),
-  ff({ x1: -8.4, y1: -10, x2: -8.4, y2: 0, out: -1, h: 2.85, ops: [[-8.5, -6.5, W(0.9, 2.2, { cols: 2 })], [-3.6, -1.6, W(0.9, 2.2, { cols: 2 })]] }),
-  ff({ x1: -8.4, y1: -10, x2: -2.5, y2: -10, out: -1, h: 2.85, extend: true, ops: [[-7.2, -5.0, W(0.9, 2.2, { cols: 2 })]] }),
-  ff({ x1: -2.5, y1: -10, x2: -2.5, y2: 0, out: 1, h: 2.85 }),
-  // B — recessed link
-  ff({ x1: -2.5, y1: -1.0, x2: -0.7, y2: -1.0, out: 1, h: 2.55, extend: true, mat: 'siding', ops: [[-2.3, -0.9, W(0.45, 2.1, { cols: 2, rows: [1.05] })]] }),
-  ff({ x1: -2.5, y1: -10, x2: -0.7, y2: -10, out: -1, h: 2.55, extend: true }),
-  // C — tall stair volume
-  ff({ x1: -0.7, y1: -1.2, x2: 2.95, y2: -1.2, out: 1, h: 3.65, extend: true, ops: [[-0.5, 0.7, W(0.05, 3.4, { cols: 2, rows: [1.2, 2.3] })]] }),
-  ff({ x1: -0.7, y1: -10, x2: -0.7, y2: -1.2, out: -1, h: 3.65 }),
-  ff({ x1: -0.7, y1: -10, x2: 2.95, y2: -10, out: -1, h: 3.65, extend: true }),
-  ff({ x1: 2.95, y1: -10, x2: 2.95, y2: -1.2, out: 1, h: 3.65 }),
-  // D — grey tower in front of the stair
-  ff({ x1: 0.85, y1: 0.2, x2: 2.95, y2: 0.2, out: 1, h: 3.05, extend: true, mat: 'grey', ops: [[1.73, 2.32, W(0.1, 2.1, { rows: [1.55] })]] }),
-  ff({ x1: 0.85, y1: -1.2, x2: 0.85, y2: 0.2, out: -1, h: 3.05, mat: 'grey' }),
-  ff({ x1: 2.95, y1: -1.2, x2: 2.95, y2: 0.2, out: 1, h: 3.05, mat: 'grey' }),
-  // E — two-storey wing, right
-  ff({ x1: 2.95, y1: -0.4, x2: 7.8, y2: -0.4, out: 1, h: 2.55, extend: true, zones: [[6.7, 8.0, 'siding']],
-       ops: [[3.25, 5.0, W(1.8, 2.12, { cols: 2 })], [5.2, 6.55, W(1.8, 2.12, { cols: 2 })], [7.05, 7.6, W(0.4, 2.1, { rows: [1.6] })]] }),
-  ff({ x1: 7.8, y1: -10, x2: 7.8, y2: -0.4, out: 1, h: 2.55, ops: [[-7.5, -5.0, W(0.9, 2.2, { cols: 2 })], [-3.4, -1.6, W(0.9, 2.2)]] }),
-  ff({ x1: 2.95, y1: -10, x2: 7.8, y2: -10, out: -1, h: 2.55, extend: true, ops: [[4.0, 6.4, W(0.9, 2.2, { cols: 2 })]] }),
+  // west wing: bedroom behind a balcony
+  ff({ x1: HX1, y1: -1.5, x2: -1.5, y2: -1.5, out: 1, extend: true, ops: [[-6.3, -2.0, W(0, 2.6, { cols: 3 })]] }),
+  ff({ x1: HX1, y1: -16.5, x2: HX1, y2: -1.5, out: -1, ops: [[-14.6, -12.4, W(0.9, 2.3, { cols: 2 })], [-8.2, -5.8, W(0.9, 2.3, { cols: 2 })]] }),
+  ff({ x1: HX1, y1: -16.5, x2: HX2, y2: -16.5, out: -1, extend: true, ops: [[-5.6, -3.4, W(0.9, 2.3, { cols: 2 })], [-0.7, 0.7, W(1.4, 2.3)], [3.4, 5.6, W(0.9, 2.3, { cols: 2 })]] }),
+  // stair tower in stone, rising above the roofs
+  ff({ x1: -1.5, y1: 0, x2: 1.5, y2: 0, out: 1, t: 0.36, mat: 'stone', h: 6.0, ops: [[-0.26, 0.26, W(0.5, 5.4, { rows: [2.0, 3.7] })]] }),
+  ff({ x1: -1.5, y1: -10, x2: -1.5, y2: 0, out: -1, h: 6.0, ops: [[-6.4, -5.2, W(3.7, 5.2)]] }),
+  ff({ x1: 1.5, y1: -10, x2: 1.5, y2: 0, out: 1, h: 6.0 }),
+  ff({ x1: -1.5, y1: -10, x2: 1.5, y2: -10, out: -1, h: 6.0, extend: true }),
+  // east wing: a dark box cantilevered over the car porch
+  ff({ x1: 1.5, y1: 1.2, x2: HX2, y2: 1.2, out: 1, mat: 'char', extend: true, ops: [[2.0, 6.35, W(0.9, 2.6, { cols: 4 })]] }),
+  ff({ x1: HX2, y1: -16.5, x2: HX2, y2: 1.2, out: 1, zones: [[-5.5, 1.5, 'char']], ops: [[-3.6, -1.6, W(0.9, 2.3, { cols: 2 })], [-10.8, -8.6, W(0.9, 2.3, { cols: 2 })], [-14.8, -13.2, W(1.4, 2.3)]] }),
+  ff({ x1: 1.5, y1: 0, x2: 1.5, y2: 1.2, out: -1, mat: 'char' }),
 ];
 
 // door swings for the plan: hinge, closed direction, open direction, width
 const DOORS = [
-  { h: [-5.2, -5.5],  a: [-1, 0], o: [0, -1], w: 0.9 },
-  { h: [1.4, -3.0],   a: [1, 0],  o: [0, -1], w: 0.8 },
-  { h: [2.1, -1.0],   a: [-1, 0], o: [0, 1],  w: 0.8 },
-  { h: [3.4, -1.0],   a: [1, 0],  o: [0, 1],  w: 0.8 },
-  { h: [5.03, -3.8],  a: [0, -1], o: [1, 0],  w: 0.8 },
-  { h: [5.4, -6.0],   a: [1, 0],  o: [0, -1], w: 0.8 },
-  { h: [-8.4, -2.6],  a: [0, -1], o: [-1, 0], w: 0.8 },
-  { h: [-1.67, -1.0], a: [1, 0],  o: [0, -1], w: 0.845 },
-  { h: [0.02, -1.0],  a: [-1, 0], o: [0, -1], w: 0.845 },
+  { h: [-3.3, -5.5],  a: [1, 0],  o: [0, -1], w: 0.95 },   // drawing → lounge
+  { h: [-1.5, -3.9],  a: [0, 1],  o: [-1, 0], w: 0.95 },   // foyer → drawing
+  { h: [2.1, -8.0],   a: [1, 0],  o: [0, -1], w: 0.85 },   // lobby → guest bed
+  { h: [4.2, -7.7],   a: [0, 1],  o: [1, 0],  w: 0.8 },    // lobby → powder
+  { h: [4.9, -5.5],   a: [1, 0],  o: [0, -1], w: 0.9 },    // porch → lobby
+  { h: [-2.7, -11.5], a: [1, 0],  o: [0, -1], w: 0.85 },   // lounge → bed 1
+  { h: [-5.9, -16.5], a: [1, 0],  o: [0, -1], w: 0.75 },   // bed 1 → bath
+  { h: [-2.6, -16.5], a: [1, 0],  o: [0, -1], w: 0.75 },   // bed 1 → dress
+  { h: [-0.7, -16.5], a: [1, 0],  o: [0, -1], w: 0.85 },   // dining → laundry
+  { h: [4.6, -16.5],  a: [1, 0],  o: [0, -1], w: 0.75 },   // kitchen → servant
+  { h: [-0.8, -1.5],  a: [1, 0],  o: [0, -1], w: 0.8 },    // main door, two leaves
+  { h: [0.8, -1.5],   a: [-1, 0], o: [0, -1], w: 0.8 },
 ];
 
-const ROOMS = [            // floor finishes: [x1, y1, x2, y2, finish]
-  [-8.4, -5.5, -2.5, 0, 'plain'], [-8.4, -10, -5.0, -5.5, 'plain'], [-5.0, -10, 0.85, -5.5, 'plain'],
-  [-2.5, -5.5, 0.85, -3.0, 'plain'], [-2.5, -3.0, 2.95, -1.0, 'plain'], [0.85, -5.5, 2.95, -3.0, 'plain'],
-  [0.85, -1.0, 2.95, 0.2, 'plain'], [0.85, -10, 5.03, -5.5, 'tile40'], [2.95, -5.5, 5.03, -1.0, 'plain'],
-  [2.95, -1.0, 5.03, 0.6, 'tile30'], [5.03, -10, 7.8, -6, 'tile30'], [5.03, -6, 8.4, 0.6, 'plain'],
-  [-9.8, -8, -8.4, -1.5, 'tile30'],
+const ROOMS = [            // [x1, y1, x2, y2, finish, name]
+  [HX1, -5.5, -1.5, 0, 'tile60', 'Drawing'],
+  [-1.5, -5.5, 1.5, -1.5, 'tile60', 'Foyer'],
+  [-1.5, -1.5, 1.5, 0, 'stone', ''],
+  [HX1, -11.5, -1.5, -5.5, 'tile60', 'Lounge'],
+  [-1.5, -11.5, 1.5, -5.5, 'tile60', ''],
+  [1.5, -8.0, 4.2, -5.5, 'tile60', 'Lobby'],
+  [4.2, -8.0, HX2, -5.5, 'tile30', 'Powder'],
+  [1.5, -11.5, HX2, -8.0, 'tile60', 'Guest bed'],
+  [HX1, -16.5, -1.5, -11.5, 'tile60', 'Bedroom'],
+  [-1.5, -16.5, 3.0, -11.5, 'tile60', 'Dining'],
+  [3.0, -16.5, HX2, -11.5, 'tile30', 'Kitchen'],
+  [HX1, HY2, -4.0, -16.5, 'tile30', 'Bath'],
+  [-4.0, HY2, -1.5, -16.5, 'tile60', 'Dress'],
+  [-1.5, HY2, 2.0, -16.5, 'tile30', 'Laundry'],
+  [2.0, HY2, HX2, -16.5, 'tile60', 'Servant'],
 ];
-const PORCH = [[-5.43, 0.15, -2.5, 2.6], [-2.5, -0.85, 0.85, 2.6], [0.85, 0.35, 2.95, 2.6]];
-const STEPS = { x1: -3.0, x2: 1.36, d: 0.35, n: 2 };     // two broad treads in front of the door
-const FOOT = [[-9.8, -8, -8.4, -1.5], [-8.4, -10, -2.5, 0], [-2.5, -10, 0.85, -1.0], [0.85, -10, 2.95, 0.2],
-              [2.95, -10, 5.03, 0.6], [5.03, -10, 7.8, -6], [5.03, -6, 8.4, 0.6]];
+const PORCH = [1.5, -5.5, HX2, 0];                         // car porch, at driveway level
+const PORCH_Z = 0.15;
+const STEPS = { x1: -1.25, x2: 1.25, d: 0.32, n: 2 };     // two treads down from the portico
+const FOOT = [[HX1, HY2, HX2, -5.5], [HX1, -5.5, 1.5, 0]];
+const GATE = { x1: 1.55, x2: 6.45 };
 
 /* =========================================================
    Plan drawing (floor texture)
    ========================================================= */
-const PX0 = -10.2, PY0 = -10.4, PW = 19.0, PH = 13.4, PPX = 120;
+const PX0 = -8.0, PY0 = -21.8, PW = 16.0, PH = 28.3, PPX = 100;
 function planTexture() {
   const c = document.createElement('canvas');
   c.width = Math.round(PW * PPX); c.height = Math.round(PH * PPX);
@@ -541,44 +552,58 @@ function planTexture() {
   const circ = (x, y, r) => { g.beginPath(); g.arc(...P(x, y), r * k, 0, Math.PI * 2); g.stroke(); };
   const ell = (x, y, rx, ry) => { g.beginPath(); g.ellipse(...P(x, y), rx * k, ry * k, 0, 0, Math.PI * 2); g.stroke(); };
   const clip = (x1, y1, x2, y2, fn) => { g.save(); g.beginPath(); g.rect(...R(x1, y1, x2, y2)); g.clip(); fn(); g.restore(); };
-  const INK = 'rgba(28,28,26,.82)', FAINT = 'rgba(28,28,26,.13)';
-  const pen = (w = 1.35, col = INK) => { g.lineWidth = w; g.strokeStyle = col; };
+  const INK = 'rgba(22,22,22,.84)', FAINT = 'rgba(22,22,22,.11)';
+  const pen = (w = 1.3, col = INK) => { g.lineWidth = w; g.strokeStyle = col; };
+  const bond = (x1, y1, x2, y2, h, l, col) => clip(x1, y1, x2, y2, () => {   // running-bond paving
+    pen(1, col); let r = 0;
+    for (let y = y1; y < y2 + h; y += h, r++) { line(x1, y, x2, y); for (let x = x1 - (r % 2) * l / 2; x < x2; x += l) line(x, y, x, y + h); }
+  });
+  const grid = (x1, y1, x2, y2, s, col) => clip(x1, y1, x2, y2, () => {
+    pen(1, col);
+    for (let x = x1 + s; x < x2; x += s) line(x, y1, x, y2);
+    for (let y = y1 + s; y < y2; y += s) line(x1, y, x2, y);
+  });
 
-  // floors
+  /* ---- site ---- */
+  fillR(PX0, PY0, PX0 + PW, PY0 + PH, '#f2f2f0');
+  // lawn: soft stipple
+  fillR(PLOT.x1, 0.1, 1.25, PLOT.y2, '#eeeeeb');
+  { const r = rng(7); g.fillStyle = 'rgba(22,22,22,.16)';
+    for (let i = 0; i < 2600; i++) { const x = PLOT.x1 + 0.2 + r() * (1.25 - PLOT.x1 - 0.4), y = 0.3 + r() * (PLOT.y2 - 0.5);
+      if (x > -1.4 && x < 1.4 && y < 2.2) continue; g.fillRect(...P(x, y), 1.6, 1.6); } }
+  // planter along the front wall
+  pen(1, 'rgba(22,22,22,.45)'); rect(PLOT.x1 + 0.12, PLOT.y2 - 0.75, 1.1, PLOT.y2 - 0.12);
+  // path from the portico to the driveway
+  fillR(-1.25, 0.64, 1.25, 2.1, '#f6f6f4'); bond(-1.25, 0.64, 1.25, 2.1, 0.3, 0.6, 'rgba(22,22,22,.2)');
+  pen(1.1); rect(-1.25, 0.64, 1.25, 2.1);
+  // driveway
+  fillR(1.25, 0, PLOT.x2, PLOT.y2, '#f6f6f4'); bond(1.25, 0, PLOT.x2, PLOT.y2, 0.2, 0.4, 'rgba(22,22,22,.12)');
+  // rear yard and side passage
+  fillR(PLOT.x1, PLOT.y1, PLOT.x2, HY2, '#f6f6f4'); grid(PLOT.x1, PLOT.y1, PLOT.x2, HY2, 0.6, 'rgba(22,22,22,.12)');
+  fillR(HX2, HY2, PLOT.x2, -5.5, '#f6f6f4'); grid(HX2, HY2, PLOT.x2, -5.5, 0.6, 'rgba(22,22,22,.1)');
+  fillR(PLOT.x1, HY2, HX1, 0, '#f6f6f4'); grid(PLOT.x1, HY2, HX1, 0, 0.6, 'rgba(22,22,22,.1)');
+  // gate track
+  pen(1, 'rgba(22,22,22,.5)'); g.setLineDash([6, 5]); line(GATE.x1, PLOT.y2 - 0.25, GATE.x2, PLOT.y2 - 0.25); g.setLineDash([]);
+
+  /* ---- floors ---- */
   for (const [x1, y1, x2, y2, f] of ROOMS) {
-    fillR(x1 - 0.2, y1 - 0.2, x2 + 0.2, y2 + 0.2, '#f6f5f2');
-    if (f.startsWith('tile')) {
-      const s = f === 'tile40' ? 0.4 : 0.3;
-      clip(x1, y1, x2, y2, () => {
-        pen(1, FAINT);
-        for (let x = x1; x < x2; x += s) line(x, y1, x, y2);
-        for (let y = y1; y < y2; y += s) line(x1, y, x2, y);
-      });
-    }
+    fillR(x1 - 0.13, y1 - 0.13, x2 + 0.13, y2 + 0.13, '#fafaf9');
+    if (f === 'tile60') grid(x1, y1, x2, y2, 0.6, FAINT);
+    if (f === 'tile30') grid(x1, y1, x2, y2, 0.3, 'rgba(22,22,22,.13)');
+    if (f === 'stone') bond(x1, y1, x2, y2, 0.3, 0.6, 'rgba(22,22,22,.18)');
   }
-  // porch paving, running bond
-  for (const [x1, y1, x2, y2] of PORCH) {
-    fillR(x1, y1, x2, y2, '#f3f2ef');
-    clip(x1, y1, x2, y2, () => {
-      pen(1, 'rgba(28,28,26,.2)');
-      let r = 0;
-      for (let y = 2.6; y > -1; y -= 0.3, r++) {
-        line(-6, y, 5, y);
-        for (let x = -6 + (r % 2) * 0.3; x < 5; x += 0.6) line(x, y, x, y - 0.3);
-      }
-    });
-  }
-  pen(1.2);
-  line(-5.43, 0.15, -5.43, 2.6); line(-5.43, 2.6, 2.95, 2.6); line(2.95, 2.6, 2.95, 0.6);
-  // front steps
-  fillR(STEPS.x1, 2.6, STEPS.x2, 2.6 + STEPS.n * STEPS.d, '#f3f2ef');
+  // car porch
+  fillR(...PORCH, '#f6f6f4'); grid(...PORCH, 0.6, 'rgba(22,22,22,.1)');
+  // portico steps
+  fillR(STEPS.x1, 0, STEPS.x2, STEPS.n * STEPS.d, '#fafaf9');
   pen(1.1);
-  for (let i = 1; i <= STEPS.n; i++) line(STEPS.x1, 2.6 + i * STEPS.d, STEPS.x2, 2.6 + i * STEPS.d);
-  line(STEPS.x1, 2.6, STEPS.x1, 2.6 + STEPS.n * STEPS.d); line(STEPS.x2, 2.6, STEPS.x2, 2.6 + STEPS.n * STEPS.d);
+  for (let i = 1; i <= STEPS.n; i++) line(STEPS.x1, i * STEPS.d, STEPS.x2, i * STEPS.d);
+  line(STEPS.x1, 0, STEPS.x1, STEPS.n * STEPS.d); line(STEPS.x2, 0, STEPS.x2, STEPS.n * STEPS.d);
   // entrance marker
   g.fillStyle = INK;
-  g.beginPath(); g.moveTo(...P(-0.82, 0.05)); g.lineTo(...P(-1.0, 0.36)); g.lineTo(...P(-0.64, 0.36)); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(...P(0, -0.35)); g.lineTo(...P(-0.17, -0.05)); g.lineTo(...P(0.17, -0.05)); g.closePath(); g.fill();
 
+  /* ---- furniture ---- */
   pen();
   const sofa = (x1, y1, x2, y2, back, n) => {
     rrect(x1, y1, x2, y2, 0.06);
@@ -601,97 +626,152 @@ function planTexture() {
   };
   const wardrobe = (x1, y1, x2, y2) => {
     rect(x1, y1, x2, y2);
-    pen(0.9, 'rgba(28,28,26,.5)');
-    line((x1 + x2) / 2, y1 + 0.05, (x1 + x2) / 2, y2 - 0.05);
-    for (let y = y1 + 0.12; y < y2 - 0.08; y += 0.14) line(x1 + 0.07, y + 0.07, x2 - 0.07, y - 0.07);
+    pen(0.9, 'rgba(22,22,22,.5)');
+    const vert = (y2 - y1) > (x2 - x1);
+    if (vert) { line((x1 + x2) / 2, y1 + 0.05, (x1 + x2) / 2, y2 - 0.05); for (let y = y1 + 0.12; y < y2 - 0.08; y += 0.14) line(x1 + 0.07, y + 0.07, x2 - 0.07, y - 0.07); }
+    else { line(x1 + 0.05, (y1 + y2) / 2, x2 - 0.05, (y1 + y2) / 2); for (let x = x1 + 0.12; x < x2 - 0.08; x += 0.14) line(x + 0.07, y1 + 0.07, x - 0.07, y2 - 0.07); }
     pen();
   };
+  const bed = (x1, y1, x2, y2, head) => {           // head: side against the wall
+    rect(x1, y1, x2, y2);
+    const vert = head === 'n' || head === 's';
+    if (head === 'w') { rect(x1, y1, x1 + 0.08, y2); const m = (y1 + y2) / 2; rrect(x1 + 0.15, y1 + 0.12, x1 + 0.55, m - 0.06, 0.06); rrect(x1 + 0.15, m + 0.06, x1 + 0.55, y2 - 0.12, 0.06); line(x1 + 0.85, y1, x1 + 0.85, y2); line(x1 + 0.85, y1, x1 + 1.15, y1 + 0.3); }
+    if (head === 'e') { rect(x2 - 0.08, y1, x2, y2); const m = (y1 + y2) / 2; rrect(x2 - 0.55, y1 + 0.12, x2 - 0.15, m - 0.06, 0.06); rrect(x2 - 0.55, m + 0.06, x2 - 0.15, y2 - 0.12, 0.06); line(x2 - 0.85, y1, x2 - 0.85, y2); line(x2 - 0.85, y1, x2 - 1.15, y1 + 0.3); }
+    if (vert) { /* not used */ }
+  };
+  const wc = (x, y, dir) => {                       // dir: which way the bowl points
+    const d = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[dir], px = -d[1], py = d[0];
+    const bx = x - d[0] * 0.27, by = y - d[1] * 0.27;
+    rect(Math.min(bx - px * 0.22 - d[0] * 0.1, bx + px * 0.22 + d[0] * 0.1), Math.min(by - py * 0.22 - d[1] * 0.1, by + py * 0.22 + d[1] * 0.1),
+         Math.max(bx - px * 0.22 - d[0] * 0.1, bx + px * 0.22 + d[0] * 0.1), Math.max(by - py * 0.22 - d[1] * 0.1, by + py * 0.22 + d[1] * 0.1));
+    ell(x + d[0] * 0.05, y + d[1] * 0.05, Math.abs(d[0]) ? 0.24 : 0.17, Math.abs(d[0]) ? 0.17 : 0.24);
+  };
+  const car = (cx, cy) => {                          // top view, nose to the north
+    const w = 0.92, l = 2.3;
+    rrect(cx - w, cy - l, cx + w, cy + l, 0.42);
+    rrect(cx - w + 0.12, cy - l + 1.15, cx + w - 0.12, cy + l - 0.85, 0.2);
+    line(cx - w + 0.18, cy - l + 1.15, cx - w + 0.3, cy - l + 0.65); line(cx + w - 0.18, cy - l + 1.15, cx + w - 0.3, cy - l + 0.65);
+    line(cx - w + 0.3, cy - l + 0.65, cx + w - 0.3, cy - l + 0.65);
+    line(cx - w + 0.2, cy + l - 0.85, cx + w - 0.2, cy + l - 0.85);
+    rect(cx - w - 0.1, cy - l + 1.0, cx - w, cy - l + 1.25); rect(cx + w, cy - l + 1.0, cx + w + 0.1, cy - l + 1.25);
+  };
 
-  /* living */
-  pen(1, 'rgba(28,28,26,.35)'); rrect(-7.1, -4.3, -4.0, -1.2, 0.03); pen();
-  sofa(-8.15, -4.2, -7.3, -1.6, 'w', 3);
-  sofa(-7.0, -5.35, -4.8, -4.5, 'n', 3);
-  rect(-6.6, -3.4, -5.4, -2.6);
-  sofa(-4.6, -3.7, -3.85, -2.95, 'e', 1);
-  sofa(-4.6, -2.4, -3.85, -1.65, 'e', 1);
-  circ(-7.72, -4.8, 0.22);
+  /* drawing room */
+  pen(1, 'rgba(22,22,22,.32)'); rrect(-5.75, -4.35, -2.75, -1.05, 0.03); pen();
+  sofa(-6.62, -4.45, -5.82, -1.2, 'w', 3);
+  sofa(-5.5, -5.3, -3.0, -4.52, 'n', 3);
+  rect(-5.0, -3.4, -3.6, -2.3);
+  sofa(-2.6, -3.75, -1.85, -3.0, 'e', 1);
+  sofa(-2.6, -2.45, -1.85, -1.7, 'e', 1);
+  circ(-6.3, -4.95, 0.2);
+  rect(-5.7, -0.5, -2.65, -0.14);
 
-  /* dining */
-  rect(-3.2, -8.3, -0.9, -7.3);
-  for (const x of [-2.7, -2.05, -1.4]) { chair(x, -8.62, 'n'); chair(x, -6.98, 's'); }
-  chair(-3.55, -7.8, 'w'); chair(-0.55, -7.8, 'e');
+  /* lounge */
+  pen(1, 'rgba(22,22,22,.32)'); rrect(-5.95, -10.2, -2.9, -7.2, 0.03); pen();
+  rect(-6.72, -10.0, -6.32, -7.4); line(-6.72, -9.4, -6.32, -9.4); line(-6.72, -8.0, -6.32, -8.0);
+  sofa(-3.4, -10.3, -2.55, -7.1, 'e', 3);
+  sofa(-5.6, -11.35, -3.5, -10.55, 's', 2);
+  rect(-5.1, -9.2, -4.0, -8.1);
 
-  /* kitchen */
-  rect(1.0, -9.85, 4.95, -9.25); rect(4.35, -9.25, 4.95, -7.6);
-  rrect(2.45, -9.78, 2.85, -9.35, 0.05); rrect(2.95, -9.78, 3.35, -9.35, 0.05);
-  line(4.35, -8.4, 4.95, -8.4);
-  rect(2.0, -8.1, 3.7, -7.0);
-  rect(2.45, -7.85, 3.25, -7.25);
-  for (const [x, y] of [[2.65, -7.68], [3.05, -7.68], [2.65, -7.42], [3.05, -7.42]]) circ(x, y, 0.08);
-  for (const x of [2.3, 2.85, 3.4]) circ(x, -6.66, 0.17);
+  /* foyer */
+  pen(1, 'rgba(22,22,22,.32)'); circ(0, -3.5, 0.75); pen();
+  rect(1.02, -4.9, 1.36, -3.2);
 
-  /* office */
-  rect(-7.9, -9.85, -6.3, -9.2); circ(-7.1, -8.75, 0.24); line(-7.32, -8.55, -6.88, -8.55);
-  wardrobe(-5.65, -9.85, -5.08, -7.6);
-  rect(-8.25, -7.8, -7.92, -6.0);
-  for (let y = -7.5; y < -6.0; y += 0.3) line(-8.25, y, -7.92, y);
-
-  /* stair (U-shaped) */
+  /* stair: U-shaped, up on the west flight */
   {
-    const yA1 = -4.2, yA2 = -3.075, yB1 = -5.425, yB2 = -4.3;
-    for (let x = 0.0; x >= -1.6; x -= 0.27) line(x, yA1, x, yA2);
-    for (let x = -1.6; x <= 0.775; x += 0.27) line(x, yB1, x, yB2);
-    line(-1.6, yB1, -1.6, yA2);
-    rect(-1.6, -4.3, 0.775, -4.2);
-    pen(1, 'rgba(28,28,26,.6)');
-    g.beginPath(); g.moveTo(...P(0.45, -3.62)); g.lineTo(...P(-2.0, -3.62)); g.lineTo(...P(-2.0, -4.86)); g.lineTo(...P(0.5, -4.86)); g.stroke();
-    g.fillStyle = INK; g.beginPath(); g.moveTo(...P(0.62, -4.86)); g.lineTo(...P(0.44, -4.94)); g.lineTo(...P(0.44, -4.78)); g.closePath(); g.fill();
-    circ(0.45, -3.62, 0.05);
-    pen(1.1); line(-0.9, -4.2, -0.5, -3.075);
+    const yb = -5.65, yl = -8.6, ye = -9.88;
+    for (let y = yb; y >= yl; y -= 0.28) line(-1.38, y, -0.06, y);
+    for (let y = yb; y >= yl; y -= 0.28) line(0.06, y, 1.38, y);
+    line(-0.06, yb, -0.06, yl); line(0.06, yb, 0.06, yl);
+    line(-1.38, yl, 1.38, yl);
+    pen(1, 'rgba(22,22,22,.6)');
+    g.beginPath(); g.moveTo(...P(-0.72, -5.9)); g.lineTo(...P(-0.72, -9.25)); g.lineTo(...P(0.72, -9.25)); g.lineTo(...P(0.72, -6.3)); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.moveTo(...P(0.72, -6.12)); g.lineTo(...P(0.64, -6.32)); g.lineTo(...P(0.8, -6.32)); g.closePath(); g.fill();
+    circ(-0.72, -5.9, 0.05);
+    pen(1.1); line(-1.38, -7.3, -0.06, -6.9);
     pen();
   }
 
-  /* pantry & coat */
-  rect(0.95, -5.4, 2.85, -5.0); rect(2.45, -5.0, 2.85, -3.4);
-  line(1.0, -0.4, 2.8, -0.4);
-  pen(0.9, 'rgba(28,28,26,.5)'); for (let x = 1.1; x < 2.8; x += 0.18) line(x - 0.06, -0.62, x + 0.06, -0.18); pen();
+  /* lobby + powder */
+  rect(3.7, -7.85, 4.08, -6.3);
+  rect(4.32, -7.88, 5.7, -7.42); ell(5.0, -7.64, 0.26, 0.15);
+  wc(6.2, -6.4, 's');
 
-  /* powder room */
-  rect(4.3, 0.31, 4.74, 0.52); ell(4.52, 0.08, 0.18, 0.24);
-  rect(3.03, -0.15, 3.45, 0.5); ell(3.24, 0.17, 0.13, 0.2);
-
-  /* bathroom */
-  rrect(5.15, -9.88, 6.85, -9.15, 0.08); rrect(5.25, -9.8, 6.75, -9.23, 0.2); circ(5.45, -9.52, 0.04);
-  rect(7.2, -8.8, 7.72, -7.6); ell(7.45, -8.2, 0.15, 0.22);
-  rect(5.1, -7.72, 5.3, -7.28); ell(5.56, -7.5, 0.26, 0.18);
-  rect(6.7, -7.3, 7.72, -6.1); line(6.7, -7.3, 7.72, -6.1); line(7.72, -7.3, 6.7, -6.1);
+  /* guest bed */
+  bed(4.6, -10.75, 6.72, -8.85, 'e');
+  rect(6.25, -11.35, 6.72, -10.88); rect(6.25, -8.72, 6.72, -8.25);
+  wardrobe(1.62, -11.38, 3.6, -10.78);
+  chair(2.3, -9.0, 'w');
 
   /* bedroom */
-  rect(6.0, -5.88, 7.6, -3.88); rect(5.95, -5.92, 7.65, -5.82);
-  rrect(6.12, -5.75, 6.74, -5.4, 0.06); rrect(6.86, -5.75, 7.48, -5.4, 0.06);
-  line(6.0, -4.95, 7.6, -4.95); line(6.0, -4.95, 6.35, -4.6);
-  rect(5.5, -5.88, 5.92, -5.46); rect(7.68, -5.88, 8.1, -5.46);
-  wardrobe(5.1, -1.0, 5.68, 0.45);
-  rect(6.2, 0.05, 7.8, 0.45);
-  pen(1, 'rgba(28,28,26,.35)'); rrect(5.75, -3.7, 7.85, -2.0, 0.03); pen();
+  bed(-6.72, -15.0, -4.6, -13.1, 'w');
+  rect(-6.72, -15.55, -6.25, -15.08); rect(-6.72, -13.02, -6.25, -12.55);
+  rect(-2.4, -15.9, -1.62, -14.2); chair(-2.75, -15.05, 'w');
+  sofa(-3.6, -12.4, -2.0, -11.65, 'n', 2);
 
-  /* utility */
-  rect(-9.68, -7.85, -9.08, -7.25); circ(-9.38, -7.55, 0.2);
-  rect(-9.68, -7.2, -9.08, -6.6); circ(-9.38, -6.9, 0.2);
-  rect(-9.68, -6.5, -9.1, -4.6);
+  /* dining */
+  rect(-0.25, -14.65, 1.9, -13.35);
+  for (const x of [0.15, 0.82, 1.5]) { chair(x, -14.98, 'n'); chair(x, -13.02, 's'); }
+  chair(-0.58, -14.0, 'w'); chair(2.23, -14.0, 'e');
+  rect(-1.38, -16.38, -0.6, -12.3);
 
-  /* foyer */
-  pen(1, 'rgba(28,28,26,.35)'); circ(-0.85, -2.05, 0.6); pen();
+  /* kitchen */
+  rect(6.1, -16.38, 6.72, -11.65); rect(3.15, -16.38, 6.1, -15.78);
+  rrect(6.18, -13.9, 6.62, -13.45, 0.05); rrect(6.18, -13.4, 6.62, -12.95, 0.05);
+  for (const [x, y] of [[4.3, -16.18], [4.7, -16.18], [4.3, -15.95], [4.7, -15.95]]) circ(x, y, 0.08);
+  rect(3.15, -12.5, 3.85, -11.65);
+  rect(4.1, -14.6, 5.3, -13.1);
+  for (const y of [-14.25, -13.45]) circ(3.75, y, 0.17);
+
+  /* bath */
+  rrect(-6.72, -19.38, -4.95, -18.6, 0.06); rrect(-6.62, -19.3, -5.05, -18.68, 0.2);
+  wc(-4.5, -19.0, 'n');
+  rect(-6.72, -17.6, -6.3, -16.65); ell(-6.5, -17.12, 0.15, 0.22);
+
+  /* dress */
+  wardrobe(-3.88, -19.38, -3.3, -16.7);
+  wardrobe(-2.2, -19.38, -1.62, -17.3);
+
+  /* laundry */
+  rect(-1.38, -19.38, 1.88, -18.8);
+  circ(-0.9, -19.08, 0.2); circ(-0.3, -19.08, 0.2);
+  rrect(0.9, -19.32, 1.4, -18.88, 0.05);
+
+  /* servant */
+  rect(5.4, -19.38, 6.72, -18.4); rect(5.4, -19.38, 5.48, -18.4);
+  wardrobe(2.12, -19.38, 3.2, -18.82);
+
+  /* cars in the porch */
+  car(3.0, -2.75); car(5.35, -2.75);
 
   /* door swings + leaves */
   for (const d of DOORS) {
     const a0 = Math.atan2(d.a[1], d.a[0]), a1 = Math.atan2(d.o[1], d.o[0]);
     let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    pen(0.9, 'rgba(28,28,26,.55)');
+    pen(0.9, 'rgba(22,22,22,.5)');
     g.beginPath(); g.arc(...P(...d.h), d.w * k, a0, a1, da < 0); g.stroke();
     pen(1.6);
     line(d.h[0], d.h[1], d.h[0] + d.o[0] * d.w, d.h[1] + d.o[1] * d.w);
   }
+
+  /* room names with sizes in feet */
+  const ft = m => { const i = Math.round(m / 0.0254 / 3) * 3; return `${Math.floor(i / 12)}'${i % 12 ? (i % 12) + '"' : ''}`; };
+  const label = (name, x1, y1, x2, y2, at) => {
+    const [cx, cy] = at || [(x1 + x2) / 2, (y1 + y2) / 2];
+    g.save(); g.translate(...P(cx, cy)); g.rotate(Math.PI / 2);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(22,22,22,.82)'; g.font = `500 ${0.2 * k}px "Inter Tight", sans-serif`;
+    g.fillText(name.toUpperCase(), 0, -0.11 * k);
+    g.fillStyle = 'rgba(22,22,22,.5)'; g.font = `400 ${0.15 * k}px "Inter Tight", sans-serif`;
+    g.fillText(`${ft(y2 - y1)} × ${ft(x2 - x1)}`, 0, 0.14 * k);
+    g.restore();
+  };
+  const at = { Drawing: [-4.3, -0.9], Lounge: [-4.55, -6.4], Foyer: [0, -2.1], Lobby: [2.85, -6.5], Powder: [5.15, -6.75],
+               'Guest bed': [3.2, -9.6], Bedroom: [-3.95, -14.1], Dining: [0.82, -12.15], Kitchen: [4.7, -12.4],
+               Bath: [-5.4, -17.6], Dress: [-2.75, -18.1], Laundry: [0.25, -17.4], Servant: [4.3, -17.4] };
+  for (const [x1, y1, x2, y2, , name] of ROOMS) if (name) label(name, x1, y1, x2, y2, at[name]);
+  label('Car porch', ...PORCH, [4.18, -2.75]);
+  label('Lawn', PLOT.x1, 0, 1.25, PLOT.y2, [-4.2, 3.2]);
   return c;
 }
 
@@ -772,11 +852,11 @@ async function build(renderer) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.05);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 });
+  Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 100 });
   sun.shadow.radius = 14; sun.shadow.blurSamples = 25; sun.shadow.bias = -0.0008;
   sun.shadow.intensity = 0.5;
   scene.add(sun, sun.target);
-  sun.target.position.set(-0.7, 0, -3.7);
+  sun.target.position.set(0, 0, -7.6);
   sun.position.copy(sun.target.position).addScaledVector(new THREE.Vector3(6, 22, 9).normalize(), 40);
 
   /* ---------- materials ---------- */
@@ -810,12 +890,14 @@ async function build(renderer) {
     siding: mat(0xffffff, { map: tex(sidingTexture(), 0.15, 0.15) }),
     stone:  mat(0xffffff, { map: tex(stoneTexture(), 2.4, 0.6) }),
     plinth: mat(0xd9d8d3),
+    char:   mat(0xffffff, { map: tex(stuccoTexture('#626260', 0.12), 1.5, 1.5), back: 0.2 }),
     trim:   mat(0xf7f6f3),
     glass:  mat(0xffffff, { map: tex(glassTexture(), 3, 3), back: 0.5 }),
+    rail:   Object.assign(mat(0xe4e8e8, { back: 0.85 }), { transparent: true, opacity: 0.42, depthWrite: false }),
     frame:  mat(0x3d3d3b, { back: 0.22 }),
   };
   const EDGE = new THREE.LineBasicMaterial({ color: 0x1e1e1d, transparent: true, opacity: 0.38, clippingPlanes: [cut] });
-  const fading = [M.stone, M.plinth];        // fade in with the plan
+  const fading = [M.plinth];        // fade in with the plan
   fading.forEach(m => { m.transparent = true; m.opacity = 0; });
 
   /* ---------- geometry helpers ---------- */
@@ -850,7 +932,7 @@ async function build(renderer) {
         const geo = mergeGeometries(list);
         if (offset) geo.translate(-offset.x, -offset.y, -offset.z);
         const mesh = new THREE.Mesh(geo, m);
-        mesh.castShadow = m !== M.glass; mesh.receiveShadow = false;
+        mesh.castShadow = m !== M.glass && m !== M.rail; mesh.receiveShadow = false;
         group.add(mesh);
       }
       if (this.e.length) {
@@ -951,26 +1033,34 @@ async function build(renderer) {
   const groundWalls = GROUND.map(w => { const g = buildWall(w); house.add(g); return g; });
   UPPER.forEach(w => house.add(buildWall(w)));
 
-  /* ---------- base, porch, roofs, canopy ---------- */
+  /* ---------- plinth, porch, slabs, roofs ---------- */
   const S = new Bucket();
-  for (const [x1, y1, x2, y2] of FOOT) S.add(box(x1 - 0.12, x2 + 0.12, 0, FFL - 0.006, y1 - 0.12, y2 + 0.12), M.plinth, false);
-  for (const [x1, y1, x2, y2] of PORCH) S.add(box(x1, x2, 0, FFL - 0.006, y1, y2), M.stone, false);
-  S.add(box(-5.43, 2.95, 0, FFL - 0.006, 2.598, 2.6), M.stone);                 // crisp outline on the porch front
+  for (const [x1, y1, x2, y2] of FOOT) S.add(box(x1 - 0.1, x2 + 0.1, 0, FFL - 0.006, y1 - 0.1, y2 + 0.1), M.plinth, false);
+  S.add(box(PORCH[0], PORCH[2] + 0.1, 0, PORCH_Z - 0.004, PORCH[1], PORCH[3]), M.plinth, false);
+  S.add(box(-1.5, 1.5, 0, FFL - 0.006, -1.5, 0.02), M.stone, false);                 // portico floor
   for (let i = 0; i < STEPS.n; i++) {
     const top = FFL - (FFL / (STEPS.n + 1)) * (i + 1);
-    S.add(box(STEPS.x1, STEPS.x2, 0, top, 2.6, 2.6 + STEPS.d * (i + 1)), M.trim);
+    S.add(box(STEPS.x1, STEPS.x2, 0, top, 0, STEPS.d * (i + 1)), M.trim);
   }
-  S.add(box(-5.6, -3.4, FFL, 5.45, 0.15, 0.7), M.white);                        // portal beside the entrance
-  const slab = (x1, x2, y1, y2, z1, z2) => S.add(box(x1, x2, z1, z2, y1, y2), M.trim);
-  slab(-8.55, -2.4, -10.15, 0.15, FFB + 2.85, FFB + 3.1);      // A roof
-  slab(-2.5, -0.6, -10.15, -0.85, FFB + 2.55, FFB + 2.8);      // B roof
-  slab(-1.2, 3.55, -10.4, -0.7, FFB + 3.65, FFB + 4.1);        // C roof
-  slab(0.75, 3.05, -1.3, 0.3, FFB + 3.05, FFB + 3.12);         // D coping
-  slab(2.85, 8.45, -10.15, -0.1, FFB + 2.55, FFB + 2.8);       // E roof
-  slab(2.95, 9.77, -0.4, 1.0, FFL + 3.0, FFL + 3.25);          // F roof
-  slab(7.8, 9.77, -6.3, -0.4, FFL + 3.0, FFL + 3.25);
-  slab(-10.3, -8.4, -8.3, -1.1, FFL + 2.6, FFL + 2.9);         // annex roof
-  slab(-3.4, 0.85, -1.0, 1.8, FFL + 2.65, FFL + 2.95);          // entrance canopy, carried by the portal
+  const slab = (x1, x2, y1, y2, z1, z2, m = M.trim) => S.add(box(x1, x2, z1, z2, y1, y2), m);
+  slab(-1.5, 1.5, -1.5, 0.18, FFB - 0.3, FFB);                    // portico soffit
+  slab(HX1 - 0.1, -1.5, -1.5, 0.05, FFB - 0.3, FFB);              // balcony
+  slab(1.5, HX2 + 0.1, -5.5, 1.32, FFB - 0.4, FFB);               // floor of the cantilevered box
+  slab(HX1 - 0.4, -1.5, -16.8, 0.65, FFB + 3.0, FFB + 3.22);       // west roof, thin overhang
+  slab(1.5, HX2 + 0.35, -16.8, 1.55, FFB + 3.0, FFB + 3.22);        // east roof
+  slab(-1.5, 1.5, -16.8, -10, FFB + 3.0, FFB + 3.22);              // between
+  slab(-1.68, 1.68, -10.18, 0.36, FFB + 6.0, FFB + 6.22);          // tower cap
+  // balcony: frameless glass with a slim rail
+  S.add(box(HX1, -1.62, FFB, FFB + 1.05, -0.03, 0.0), M.rail);
+  S.add(box(HX1, -1.62, FFB + 1.02, FFB + 1.07, -0.045, 0.015), M.frame, false);
+  // vertical fins over the box's long window
+  for (let x = 2.12; x < 6.3; x += 0.36) S.add(box(x - 0.025, x + 0.025, FFB + 0.15, FFB + 2.85, 1.32, 1.62), M.trim);
+  S.add(box(1.95, 6.4, FFB + 2.85, FFB + 2.92, 1.25, 1.62), M.trim, false);
+  // boundary: gate posts, coping and a slatted sliding gate
+  for (const x of [1.25, 6.45]) S.add(box(x, x + 0.3, 0, 2.15, PLOT.y2 - 0.15, PLOT.y2 + 0.15), M.grey);
+  for (let x = GATE.x1 + 0.06; x < GATE.x2 - 0.03; x += 0.11) S.add(box(x - 0.022, x + 0.022, 0.12, 1.95, PLOT.y2 - 0.02, PLOT.y2 + 0.02), M.frame, false);
+  S.add(box(GATE.x1, GATE.x2, 1.92, 1.98, PLOT.y2 - 0.035, PLOT.y2 + 0.035), M.frame, false);
+  S.add(box(GATE.x1, GATE.x2, 0.08, 0.14, PLOT.y2 - 0.035, PLOT.y2 + 0.035), M.frame, false);
   house.add(S.build());
 
   // ground line for the elevation
@@ -979,19 +1069,18 @@ async function build(renderer) {
     gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.18, '#fff'); gr.addColorStop(0.82, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 256, 1); }
   const groundLineMat = new THREE.MeshBasicMaterial({ color: 0x3a3936, alphaMap: new THREE.CanvasTexture(fadeC), transparent: true, opacity: 0, depthWrite: false });
-  const groundLine = new THREE.Mesh(new THREE.PlaneGeometry(23, 0.02), groundLineMat);
-  groundLine.position.set(-0.4, 0.011, 3.36);
+  const groundLine = new THREE.Mesh(new THREE.PlaneGeometry(22, 0.02), groundLineMat);
+  groundLine.position.set(0, 0.011, PLOT.y2 + 0.2);
   scene.add(groundLine);
 
   // soft contact shadow: the footprint, blurred, sitting just under the house
   {
-    const N = 160, SPAN = 32, cx = -0.7, cz = -3.7;
+    const N = 192, SPAN = 36, cx = 0, cz = -7.6;
     const c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d');
     const P = v => ((v + SPAN / 2) / SPAN) * N;
     g.fillStyle = '#000';
-    for (const [x1, y1, x2, y2] of [...FOOT, [-5.43, 0, 2.95, 3.3]]) g.fillRect(P(x1 - cx), P(y1 - cz), P(x2 - cx) - P(x1 - cx), P(y2 - cz) - P(y1 - cz));
-    // three box-blur passes on the alpha channel
+    for (const [x1, y1, x2, y2] of [...FOOT, PORCH]) g.fillRect(P(x1 - cx), P(y1 - cz), P(x2 - cx) - P(x1 - cx), P(y2 - cz) - P(y1 - cz));
     const img = g.getImageData(0, 0, N, N), a = new Float32Array(N * N), tmp = new Float32Array(N * N);
     for (let i = 0; i < N * N; i++) a[i] = img.data[i * 4 + 3] / 255;
     const R = 4;
@@ -1012,21 +1101,34 @@ async function build(renderer) {
     scene.add(contact);
   }
 
-  /* ---------- plan sheet ---------- */
+  /* ---------- plan sheet: one drawing, laid on the site, the porch and the floors at their own levels ---------- */
   const planMat = new THREE.MeshLambertMaterial({ map: tex(planTexture()), transparent: true, opacity: 0, depthWrite: false });
-  const plan = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), planMat);
-  plan.rotation.x = -Math.PI / 2;
-  plan.position.set(PX0 + PW / 2, FFL - 0.003, PY0 + PH / 2);
-  plan.receiveShadow = true; plan.renderOrder = 1;
-  scene.add(plan);
+  const patch = (x1, y1, x2, y2, level, order) => {
+    const geo = new THREE.PlaneGeometry(x2 - x1, y2 - y1);
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = cx + p.getX(i), y = cy - p.getY(i);
+      uv.setXY(i, (x - PX0) / PW, 1 - (y - PY0) / PH);
+    }
+    const m = new THREE.Mesh(geo, planMat);
+    m.rotation.x = -Math.PI / 2; m.position.set(cx, level, cy);
+    m.receiveShadow = true; m.renderOrder = order;
+    scene.add(m);
+  };
+  patch(PLOT.x1, PLOT.y1, PLOT.x2, PLOT.y2, 0.004, 1);
+  patch(PORCH[0], PORCH[1], PORCH[2], PORCH[3], PORCH_Z, 2);
+  for (const [x1, y1, x2, y2] of FOOT) patch(x1, y1, x2, y2, FFL - 0.003, 2);
+  patch(STEPS.x1, 0, STEPS.x2, 0.02, FFL - 0.003, 2);
 
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ color: 0x2a2a28, opacity: 0.09, depthWrite: false }));
   catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.001; catcher.receiveShadow = true;
   scene.add(catcher);
 
   /* ---------- framing: small and centred, lifted a touch for the caption ---------- */
-  const TOP = { look: new THREE.Vector3(-0.7, FFL, -3.75), w: 18.6, h: 13.0 };
-  const FRONT = { look: new THREE.Vector3(0, 4.0, -1.0), w: 20.4, h: 8.2, phi: 1.5 };
+  // plan: the plot lies on its side (front to the right); elevation: straight on
+  const TOP = { look: new THREE.Vector3(0, FFL, -7.6), w: 28.6, h: 16.0, theta: -Math.PI / 2 };
+  const FRONT = { look: new THREE.Vector3(0, 5.1, 0.5), w: 17.0, h: 10.6, phi: 1.5 };
+  const thetaAt = e => TOP.theta * (1 - e) - 0.18 * Math.sin(Math.PI * e);
   const look = new THREE.Vector3();
   function place(phi, theta, r, lk) {
     const s = Math.sin(phi);
@@ -1043,8 +1145,8 @@ async function build(renderer) {
   const lift = { top: 0, mid: 0, end: 0 };
   const NAV = 64;
   // bounding boxes of what is on screen in each phase (plan sheet / whole house)
-  const PLAN_BOX = [[-10.2, FFL, -10.4], [8.8, FFL, 3.4]];
-  const HOUSE_BOX = [[-10.3, 0, -10.4], [9.8, 8.0, 3.4]];
+  const PLAN_BOX = [[PLOT.x1, FFL, PLOT.y1], [PLOT.x2, FFL, PLOT.y2]];
+  const HOUSE_BOX = [[PLOT.x1, 0, PLOT.y1], [PLOT.x2, FFB + 6.25, PLOT.y2]];
   const corners = ([[x1, y1, z1], [x2, y2, z2]]) => {
     const out = [];
     for (const x of [x1, x2]) for (const y of [y1, y2]) for (const z of [z1, z2]) out.push(new THREE.Vector3(x, y, z));
@@ -1052,7 +1154,7 @@ async function build(renderer) {
   };
   const PLAN_PTS = corners(PLAN_BOX), HOUSE_PTS = corners(HOUSE_BOX);
   const pose = e => ({
-    phi: lerp(0.0001, FRONT.phi, e), theta: -0.3 * Math.sin(Math.PI * e),
+    phi: lerp(0.0001, FRONT.phi, e), theta: thetaAt(e),
     r: lerp(rTop, rFront, e), look: new THREE.Vector3().lerpVectors(TOP.look, FRONT.look, e),
   });
   // screen-space vertical extent (px, without lift) of a point set at a pose
@@ -1078,9 +1180,9 @@ async function build(renderer) {
     const narrow = w < 700;
     const introH = $('.intro').offsetHeight;
     const gap = narrow ? 36 : 44, bottom = narrow ? 56 : 64;
-    let fill = narrow ? 0.86 : 0.44, endBox, group;
+    let fill = narrow ? 0.78 : 0.44, endBox, group;
     for (let i = 0; i < 8; i++) {                       // shrink until drawing + copy fit
-      rTop = fitR(TOP.w, TOP.h, fill);
+      rTop = fitR(TOP.w, TOP.h, Math.min(fill * 1.3, 0.9));
       rFront = fitR(FRONT.w, FRONT.h, fill);
       endBox = extent(HOUSE_PTS, pose(1), h);
       group = (endBox[1] - endBox[0]) + gap + introH;
@@ -1167,12 +1269,13 @@ async function build(renderer) {
   const eSine = x => 0.5 - 0.5 * Math.cos(Math.PI * x);          // gentlest in-out
   const eQuint = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
   let started = -1, last = 0, settled = false, follow = 0, faded = false;
+  const T_AT = new URLSearchParams(location.search).has('at') ? +new URLSearchParams(location.search).get('at') : -1;   // ?at=4 freezes the timeline (for checking)
 
   function frame(now = performance.now()) {
     const sec = now / 1000;
     if (started < 0) { started = sec; last = sec; }
     const dt = Math.min(sec - last, 0.05); last = sec;
-    const t = reduced ? 99 : sec - started;
+    const t = reduced ? 99 : T_AT >= 0 ? T_AT : sec - started;
 
     // 1 — the walls draft themselves in
     for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eQuint(clamp((t - d) / 0.9)));
@@ -1203,7 +1306,7 @@ async function build(renderer) {
 
     const gain = hasHover ? 1 : 2.4;                                // phones: a touch more, still gentle
     const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.53);
-    const theta = -0.3 * Math.sin(Math.PI * e) - fo * ptr.x * 0.13 * gain;
+    const theta = thetaAt(e) - fo * ptr.x * 0.13 * gain;
     look.lerpVectors(TOP.look, FRONT.look, e);
     camera.setViewOffset(lastW, lastH, 0, liftAt(e), lastW, lastH);
     place(phi, theta, lerp(rTop, rFront, e), look);
