@@ -69,10 +69,16 @@
   .dark .btn--ghost:hover{background:rgba(250,250,250,.14)}
 
   /* ---------- Top bar: as wide as the content ---------- */
-  .nav{position:fixed;top:0;left:0;right:0;z-index:30;height:var(--nav);padding:0 var(--side);
+  .nav{position:absolute;top:0;left:0;right:0;z-index:30;height:var(--nav);padding:0 var(--side);
        opacity:0;transition:opacity 1s var(--ease) .2s,background-color .4s ease,box-shadow .4s ease,transform .6s var(--ease)}
   .ready .nav{opacity:1}
-  .nav.solid{background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
+  /* past the hero the bar comes back, slides in from the top and stays */
+  .nav-stuck .nav{position:fixed;background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+                  box-shadow:0 1px 0 var(--line);animation:nav-in .5s var(--ease) both}
+  .nav-leaving .nav{animation:nav-out .3s ease both}
+  .nav-stuck .sheet{position:fixed}
+  @keyframes nav-in{from{transform:translateY(-100%)}to{transform:none}}
+  @keyframes nav-out{from{transform:none}to{transform:translateY(-100%)}}
   .nav__bar{max-width:var(--wide);height:100%;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
   .brand{justify-self:start;display:inline-flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em}
   .brand__mark{width:24px;height:24px;flex:none}
@@ -87,7 +93,7 @@
   .toggle i:first-child{top:0}.toggle i:last-child{top:6.5px}
   .menu-open .toggle i:first-child{top:3.25px;transform:rotate(45deg)}
   .menu-open .toggle i:last-child{top:3.25px;transform:rotate(-45deg)}
-  .sheet{position:fixed;left:0;right:0;top:var(--nav);z-index:29;padding:8px var(--side) 24px;display:grid;gap:4px;
+  .sheet{position:absolute;left:0;right:0;top:var(--nav);z-index:29;padding:8px var(--side) 24px;display:grid;gap:4px;
          background:rgba(240,240,238,.9);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
          box-shadow:0 1px 0 var(--line);clip-path:inset(0 0 100% 0);visibility:hidden;
          transition:clip-path .5s var(--ease),visibility 0s linear .5s}
@@ -107,7 +113,7 @@
   .ready .loader{opacity:0 !important;animation:none}
   @keyframes ld-in{to{opacity:1}}
   @keyframes ld{to{transform:translateX(250%)}}
-  @media (prefers-reduced-motion: reduce){ .loader i{animation:none;transform:translateX(75%)} }
+  @media (prefers-reduced-motion: reduce){ .loader i{animation:none;transform:translateX(75%)} .nav-stuck .nav{animation:none} }
   .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + var(--intro-gap, 40px));
          padding:0 var(--side);text-align:center;display:flex;flex-direction:column;align-items:center}
   .intro > *{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .8s var(--ease)}
@@ -191,7 +197,6 @@
     .toggle{display:grid}
     .nav__bar{grid-template-columns:1fr auto}
     .nav{background:rgba(240,240,238,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
-    .nav.away:not(.keep){transform:translateY(calc(-1 * var(--nav) - 1px))}
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
     .about{grid-template-columns:1fr}
     .stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
@@ -367,13 +372,21 @@
 /* Top bar, menu and scroll entrances — independent of the 3D scene */
 (() => {
   const nav = document.getElementById('nav'), root = document.documentElement, toggle = document.getElementById('toggle');
-  let lastY = scrollY;
+  // the top bar scrolls away with the hero; once the hero is gone it slides back in and stays
+  const hero = document.querySelector('.hero');
   const onScroll = () => {
-    const y = scrollY;
-    nav.classList.toggle('solid', y > innerHeight * 0.85);
-    nav.classList.toggle('away', y > lastY && y > 120);      // phones: slides away going down, back going up
-    lastY = y;
+    const past = scrollY > hero.offsetHeight - nav.offsetHeight;
+    const stuck = root.classList.contains('nav-stuck') && !root.classList.contains('nav-leaving');
+    if (past && !stuck) { root.classList.remove('nav-leaving'); root.classList.add('nav-stuck'); }
+    else if (!past && stuck && !root.classList.contains('menu-open')) {
+      if (scrollY < nav.offsetHeight) root.classList.remove('nav-stuck');   // back at the top: the bar is simply there again
+      else if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.remove('nav-stuck');
+      else root.classList.add('nav-leaving');                               // otherwise it slides away first
+    }
   };
+  nav.addEventListener('animationend', e => {
+    if (e.animationName === 'nav-out') root.classList.remove('nav-stuck', 'nav-leaving');
+  });
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   const setMenu = open => {
@@ -1388,9 +1401,14 @@ async function build(renderer) {
     // warm wall-washers at the base of the facade, and downlights under the box
     const c = document.createElement('canvas'); c.width = 64; c.height = 128;
     const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 128, 2, 32, 128, 120);
-    gr.addColorStop(0, 'rgba(255,214,158,.95)'); gr.addColorStop(0.35, 'rgba(255,214,158,.35)'); gr.addColorStop(1, 'rgba(255,214,158,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+    // a soft scallop of light: brightest at the fitting, widening as it rises, fading to nothing at every edge
+    const im = g.createImageData(64, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) {
+      const u = (x + 0.5 - 32) / 32, v = 1 - (y + 0.5) / 128, spread = 0.3 + 0.6 * v;
+      let a = Math.exp(-((u / spread) ** 2) * 2.2) * Math.pow(1 - v, 1.7) * Math.min(1, v / 0.05) * (1 - Math.pow(Math.abs(u), 6));
+      const o = (y * 64 + x) * 4; im.data[o] = 255; im.data[o + 1] = 214; im.data[o + 2] = 158; im.data[o + 3] = Math.round(255 * 0.8 * Math.max(0, a));
+    }
+    g.putImageData(im, 0, 0);
     const gm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     const wash = (x, y, z, w, h, flip = false) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), gm);
@@ -1479,9 +1497,10 @@ async function build(renderer) {
     off = endBox[0] - (NAV + Math.max(12, (h - NAV - bottom - group) / 2));   // one constant screen offset for the whole turn
     // start: as large as fits around the same centre; the turn in between must stay clear of the nav and on screen
     rTop = rFront * 0.9;                                                         // about the size of the finished house
-    const fits = () => {
-      const [lo, hi] = extent(PLAN_PTS, pose(0), h); if (lo - off < NAV + 16 || hi - off > h - 16) return false;
-      for (const e of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) { const [l2, h2] = extent(HOUSE_PTS, pose(e), h); if (l2 - off < 4 || h2 - off > h - 4) return false; }
+    const wideOK = (pts, lim) => { for (const p of pts) { const x = p.clone().project(camera).x; if (Math.abs(x) > lim) return false; } return true; };
+    const fits = () => {                                                         // (extent() leaves the camera at the pose it measured)
+      const [lo, hi] = extent(PLAN_PTS, pose(0), h); if (lo - off < NAV + 16 || hi - off > h - 16 || !wideOK(PLAN_PTS, narrow ? 0.9 : 0.94)) return false;
+      for (const e of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) { const [l2, h2] = extent(HOUSE_PTS, pose(e), h); if (l2 - off < 4 || h2 - off > h - 4 || !wideOK(HOUSE_PTS, narrow ? 0.9 : 0.96)) return false; }
       return true;
     };
     for (let k = 0; k < 40 && !fits(); k++) rTop *= 1.05;
@@ -1503,12 +1522,24 @@ async function build(renderer) {
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const hasHover = matchMedia('(hover: hover) and (pointer: fine)').matches;   // false on phones and tablets
   let lastInput = -1e9;                 // last touch or tilt, so idle drift steps aside
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    ptr.tx = (e.clientX / innerWidth) * 2 - 1;
-    ptr.ty = (e.clientY / innerHeight) * 2 - 1;
-  }, { passive: true });
-  root.addEventListener('pointerleave', () => { ptr.tx = 0; ptr.ty = 0; });
+  const mouse = { x: 0, y: 0, on: false };              // the tilt is aimed at the house, and only near it
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
+  root.addEventListener('pointerleave', () => { mouse.on = false; });
+  const tiltPts = [], tv = new THREE.Vector3();
+  for (const x of [PLOT.x1, PLOT.x2]) for (const y of [0, FFB + 6.25]) for (const z of [PLOT.y1, PLOT.y2]) tiltPts.push([x, y, z]);
+  function aimTilt() {
+    if (!mouse.on) { ptr.tx = 0; ptr.ty = 0; return; }
+    const r = renderer.domElement.getBoundingClientRect();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y, z] of tiltPts) { tv.set(x, y, z).project(camera);
+      const sx = r.left + (tv.x + 1) / 2 * r.width, sy = r.top + (1 - tv.y) / 2 * r.height;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = Math.max(40, (x1 - x0) / 2), hh = Math.max(40, (y1 - y0) / 2);
+    const out = Math.hypot(Math.max(x0 - mouse.x, mouse.x - x1, 0), Math.max(y0 - mouse.y, mouse.y - y1, 0));
+    const near = 1 - sstep(0, Math.min(innerWidth, innerHeight) * 0.22, out);
+    ptr.tx = clamp((mouse.x - cx) / hw, -1, 1) * near;
+    ptr.ty = clamp((mouse.y - cy) / hh, -1, 1) * near;
+  }
 
   // phones: a finger moving over the hero steers it (scrolling still works)
   const hero = $('.hero');
@@ -1761,6 +1792,7 @@ async function build(renderer) {
 
     // a sweep across the house shows the effect once it settles (and again on phones when idle)
     let sweepAt = -1, energy = 0;
+    const wander = { active: false, next: 0, t0: 0, dur: 2.5, ax: 0, ay: 0, bx: 0, by: 0 };
     const v3 = new THREE.Vector3();
     const proj = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2, (v3.y + 1) / 2]; };
     const BOXPTS = [];
@@ -1781,7 +1813,6 @@ async function build(renderer) {
         return 1 - sstep(0, fadePx * 1.4, Math.hypot(dx, dy)); };
       let on = pt.inside && sec - pt.last < (isTouch ? 0.6 : 1e9) ? nearAt(pt.x, pt.y) : 0;
       let x = pt.x, y = pt.y;
-      if (isTouch && !on && sec - pt.last > 6 && sec > sweepAt + 9) sweepAt = sec;
       const k = (sec - sweepAt) / 2.6;
       if (!on && k >= 0 && k <= 1) {                       // sweep left → right along the facade
         const [ax, ay] = proj(HX1 + 0.5, FFL + 3.6, 0.5), [bx, by] = proj(HX2 - 0.5, FFL + 3.0, 0.5);
@@ -1789,6 +1820,20 @@ async function build(renderer) {
         x = lerp(ax, bx, e2); y = lerp(ay, by, e2) + Math.sin(k * Math.PI * 2) * 0.05; on = 1;
         if (k < 0.02) { pt.px = x; pt.py = y; }
       }
+      // phones: now and then a lens appears somewhere on the house, drifts a little, and fades away
+      if (isTouch && !on && sec - pt.last > 2.5 && sec > sweepAt + 2.8) {
+        if (!wander.active && sec >= wander.next) {
+          const u = 0.2 + Math.random() * 0.6, v = 0.25 + Math.random() * 0.55, ang = Math.random() * Math.PI * 2, dist = 0.08 + Math.random() * 0.08;
+          wander.ax = lerp(bx0, bx1, u); wander.ay = lerp(by0, by1, v);
+          wander.bx = wander.ax + Math.cos(ang) * dist * (bx1 - bx0); wander.by = wander.ay + Math.sin(ang) * dist * (by1 - by0);
+          wander.t0 = sec; wander.dur = 2.2 + Math.random(); wander.active = true; pt.px = wander.ax; pt.py = wander.ay;
+        }
+        if (wander.active) {
+          const k = (sec - wander.t0) / wander.dur;
+          if (k > 1) { wander.active = false; wander.next = sec + 1.6 + Math.random() * 2.4; }
+          else { const e2 = 0.5 - 0.5 * Math.cos(Math.PI * k); x = lerp(wander.ax, wander.bx, e2); y = lerp(wander.ay, wander.by, e2); on = Math.pow(Math.sin(Math.PI * Math.min(1, k * 1.6)), 0.7) * (k < 0.62 ? 1 : 0); }
+        }
+      } else if (isTouch && on) wander.active = false;
       energy = on > 0.01 ? 1 : energy * Math.exp(-dt * 1.5);
       if (energy < 0.004) { pt.px = x; pt.py = y; return; }
 
@@ -1872,6 +1917,7 @@ async function build(renderer) {
     follow = settled ? Math.min(1, follow + dt * (hasHover ? 0.35 : 1.5)) : 0;
 
     // 3 — a calm gimbal: small range, slow easing
+    if (hasHover && settled) aimTilt();
     if (!hasHover && settled && sec - lastInput > 2.5) { ptr.tx = Math.sin(t * 0.32) * 0.4; ptr.ty = Math.sin(t * 0.23) * 0.35; }
     const kk = 1 - Math.exp(-dt * (hasHover ? 1.8 : (sec - lastInput < 2.5 ? 10 : 2)));   // phones: follow touch/tilt almost instantly
     ptr.x += (ptr.tx - ptr.x) * kk;
