@@ -159,8 +159,10 @@
 
   /* services */
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none}
-  .card{display:flex;flex-direction:column;padding:clamp(16px,1.5vw,24px);border-radius:14px;background:var(--surface)}
-  .card__art{aspect-ratio:16/9;margin-bottom:clamp(16px,1.6vw,24px);border-radius:8px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  .card{display:flex;flex-direction:column;padding:clamp(8px,.8vw,12px) clamp(8px,.8vw,12px) clamp(14px,1.3vw,20px);border-radius:14px;background:var(--surface)}
+  .card__head,.card__desc{padding:0 clamp(4px,.5vw,8px)}
+  .card__art{aspect-ratio:16/9;margin-bottom:clamp(12px,1.1vw,18px);border-radius:8px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  #services{padding-bottom:clamp(44px,4vw,76px)}
   .card__art img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
   .card__head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
   .card__title{font-size:clamp(17px,1.35vw,22px);font-weight:500;letter-spacing:-.025em}
@@ -406,22 +408,22 @@
     <header class="head rv"><h2 class="title"><span class="muted">What I</span> draw.</h2></header>
     <ul class="cards">
       <li class="card rv">
-        <div class="card__art"><img src="assets/services/floor-plans-960.webp" srcset="assets/services/floor-plans-560.webp 560w, assets/services/floor-plans-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Ground floor plan detail" loading="lazy" decoding="async"></div>
+        <div class="card__art"><img src="assets/services/floor-plans-960.webp" srcset="assets/services/floor-plans-560.webp 560w, assets/services/floor-plans-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="First floor plan" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Floor plans</h3><span class="card__num">01</span></div>
         <p class="card__desc">Measured, dimensioned layouts for new houses, extensions and renovations.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><img src="assets/services/elevations-960.webp" srcset="assets/services/elevations-560.webp 560w, assets/services/elevations-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Wall elevation with panelling and TV wall" loading="lazy" decoding="async"></div>
+        <div class="card__art"><img src="assets/services/elevations-960.webp" srcset="assets/services/elevations-560.webp 560w, assets/services/elevations-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Front elevation of a two-storey house" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Elevations &amp; sections</h3><span class="card__num">02</span></div>
         <p class="card__desc">Facades, levels and heights drawn to read clearly on site.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><img src="assets/services/submission-960.webp" srcset="assets/services/submission-560.webp 560w, assets/services/submission-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="First floor plan sheet" loading="lazy" decoding="async"></div>
+        <div class="card__art"><img src="assets/services/submission-960.webp" srcset="assets/services/submission-560.webp 560w, assets/services/submission-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Ground floor plan with the site, as submitted" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Submission drawings</h3><span class="card__num">03</span></div>
         <p class="card__desc">Complete, tidy sets prepared for authority approval.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><img src="assets/services/working-960.webp" srcset="assets/services/working-560.webp 560w, assets/services/working-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Wardrobe joinery elevation with specifications" loading="lazy" decoding="async"></div>
+        <div class="card__art"><img src="assets/services/working-960.webp" srcset="assets/services/working-560.webp 560w, assets/services/working-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="Working layout plan of the ground floor, fully dimensioned" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">Working drawings</h3><span class="card__num">04</span></div>
         <p class="card__desc">Construction details and schedules a contractor can build from.</p>
       </li>
@@ -431,7 +433,7 @@
         <p class="card__desc">Furniture layouts, ceiling plans, joinery and room detail sheets.</p>
       </li>
       <li class="card rv">
-        <div class="card__art"><img src="assets/services/3d-models-960.webp" srcset="assets/services/3d-models-560.webp 560w, assets/services/3d-models-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="3D view of a drawing and dining room" loading="lazy" decoding="async"></div>
+        <div class="card__art"><img src="assets/services/3d-models-960.webp" srcset="assets/services/3d-models-560.webp 560w, assets/services/3d-models-960.webp 960w" sizes="(max-width: 560px) 90vw, (max-width: 860px) 45vw, 30vw" width="960" height="540" alt="3D view of the same house" loading="lazy" decoding="async"></div>
         <div class="card__head"><h3 class="card__title">3D models</h3><span class="card__num">06</span></div>
         <p class="card__desc">SketchUp massing and interiors to see the space before it's built.</p>
       </li>
