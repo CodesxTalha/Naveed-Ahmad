@@ -636,7 +636,7 @@ const ROOMS = [            // [x1, y1, x2, y2, finish, name]
 ];
 const PORCH = [1.5, -5.5, HX2, 0];                         // car porch, at driveway level
 const PORCH_Z = 0.15;
-const PIER = [HX2 - 0.4, 0.82, HX2 + 0.1, 1.32];             // column under the box's free corner, flush with its faces
+const PIER = [PLOT.x2 - 0.25, 1.05, PLOT.x2 + 0.115, 1.55];   // pier built into the side boundary wall, carrying the box's slab
 const STEPS = { x1: -1.25, x2: 1.25, d: 0.32, n: 2 };     // two treads down from the portico
 const FOOT = [[HX1, HY2, HX2, -5.5], [HX1, -5.5, 1.5, 0]];
 const GATE = { x1: 1.55, x2: 6.45 };
@@ -1200,8 +1200,8 @@ async function build(renderer) {
   const slab = (x1, x2, y1, y2, z1, z2, m = M.trim) => S.add(box(x1, x2, z1, z2, y1, y2), m);
   slab(-1.68, 1.68, -1.5, 0.3, FFB - 0.3, FFB);                   // portico canopy, 12 cm proud of the stone (a shared face flickers)
   slab(HX1 - 0.1, -1.5, -1.5, 0.05, FFB - 0.3, FFB);              // balcony
-  slab(1.5, HX2 + 0.1, -5.5, 1.32, FFB - 0.4, FFB);               // floor of the box
-  S.add(box(PIER[0], PIER[2], 0, FFB - 0.4, PIER[1], PIER[3]), M.white);      // and the column that carries its free corner
+  slab(1.5, PIER[2], -5.5, PIER[3], FFB - 0.4, FFB);              // floor of the box, run out to the boundary wall
+  S.add(box(PIER[0], PIER[2], 0, FFB - 0.4, PIER[1], PIER[3]), M.white);      // and the pier in the wall that carries it
   slab(HX1 - 0.4, -1.5, -16.8, 0.65, FFB + 3.0, FFB + 3.22);       // west roof, thin overhang
   slab(1.5, HX2 + 0.35, -16.8, 1.55, FFB + 3.0, FFB + 3.22);        // east roof
   slab(-1.5, 1.5, -16.8, -10, FFB + 3.0, FFB + 3.22);              // between
@@ -1210,8 +1210,7 @@ async function build(renderer) {
   S.add(box(HX1, -1.62, FFB, FFB + 1.05, -0.03, 0.0), M.rail);
   S.add(box(HX1, -1.62, FFB + 1.02, FFB + 1.07, -0.045, 0.015), M.frame, false);
   // vertical fins over the box's long window
-  for (let x = 2.12; x < 6.3; x += 0.36) S.add(box(x - 0.025, x + 0.025, FFB + 0.15, FFB + 2.85, 1.32, 1.62), M.trim);
-  S.add(box(1.95, 6.4, FFB + 2.85, FFB + 2.92, 1.25, 1.62), M.trim, false);
+  for (let x = 2.12; x < 6.3; x += 0.36) S.add(box(x - 0.025, x + 0.025, FFB, FFB + 3.0, 1.36, 1.5), M.trim);   // floor slab to roof slab
   // boundary: gate posts, coping and a slatted sliding gate
   for (const x of [1.25, 6.45]) S.add(box(x, x + 0.3, 0, 2.15, PLOT.y2 - 0.15, PLOT.y2 + 0.15), M.grey);
   for (let x = GATE.x1 + 0.06; x < GATE.x2 - 0.03; x += 0.11) S.add(box(x - 0.022, x + 0.022, 0.12, 1.95, PLOT.y2 - 0.02, PLOT.y2 + 0.02), M.frame, false);
