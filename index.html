@@ -1714,6 +1714,11 @@ async function build(renderer) {
     return [lo, hi];
   };
 
+  // smooth path through start, middle and end offsets
+  const liftAt = e => {
+    const c = 2 * lift.mid - 0.5 * (lift.top + lift.end);
+    return (1 - e) * (1 - e) * lift.top + 2 * e * (1 - e) * c + e * e * lift.end;
+  };
   let lastW = 0, lastH = 0;
   function resize(force) {
     const w = innerWidth, h = innerHeight;
@@ -1743,21 +1748,19 @@ async function build(renderer) {
     // start: as large as fits around the same centre; the turn in between must stay clear of the nav and on screen
     rTop = rFront * 0.9;                                                         // about the size of the finished house
     const wideOK = (pts, lim) => { for (const p of pts) { const x = p.clone().project(camera).x; if (Math.abs(x) > lim) return false; } return true; };
+    lift.end = off; lift.x = 0;
     const fits = () => {                                                         // (extent() leaves the camera at the pose it measured)
-      const [lo, hi] = extent(PLAN_PTS, pose(0), h); if (lo - off < NAV + 16 || hi - off > h - 16 || !wideOK(PLAN_PTS, narrow ? 0.9 : 0.94)) return false;
-      for (const e of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) { const [l2, h2] = extent(HOUSE_PTS, pose(e), h); if (l2 - off < 4 || h2 - off > h - 4 || !wideOK(HOUSE_PTS, narrow ? 0.9 : 0.96)) return false; }
+      const [lo, hi] = extent(PLAN_PTS, pose(0), h);
+      lift.top = narrow ? (lo + hi) / 2 - (NAV + (h - NAV) / 2) : off;         // phones: the opening plan sits mid-screen, then glides into place
+      lift.mid = (lift.top + lift.end) / 2;
+      if (lo - lift.top < NAV + 16 || hi - lift.top > h - 16 || !wideOK(PLAN_PTS, narrow ? 0.9 : 0.94)) return false;
+      for (const e of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) { const o = liftAt(e), [l2, h2] = extent(HOUSE_PTS, pose(e), h); if (l2 - o < 4 || h2 - o > h - 4 || !wideOK(HOUSE_PTS, narrow ? 0.9 : 0.96)) return false; }
       return true;
     };
     for (let k = 0; k < 40 && !fits(); k++) rTop *= 1.05;
-    lift.top = lift.mid = lift.end = off; lift.x = 0;
     root.style.setProperty('--model-bottom', `${Math.round(endBox[1] - off)}px`);
     root.style.setProperty('--intro-gap', `${gap}px`);
   }
-  // smooth path through start, middle and end offsets
-  const liftAt = e => {
-    const c = 2 * lift.mid - 0.5 * (lift.top + lift.end);
-    return (1 - e) * (1 - e) * lift.top + 2 * e * (1 - e) * c + e * e * lift.end;
-  };
   resize(true);
   addEventListener('resize', resize);
   document.fonts.ready.then(() => resize(true));
@@ -2118,7 +2121,7 @@ async function build(renderer) {
      1.2 – 2.4 s  plan line-work, porch and base fade in
      3.0 – 7.2 s  the plan turns into the front elevation as the section cut rises
      after        the model follows the cursor                                    */
-  const T_TURN0 = 2.7, T_TURN = 5.6;
+  const T_TURN0 = 2.7, T_TURN = 5.6, SPEED = 2;              // the whole intro plays at twice this pace
   const order = groundWalls.map((g, i) => ({ g, d: (i / groundWalls.length) * 1.3 }));
   const eSine = x => 0.5 - 0.5 * Math.cos(Math.PI * x);          // gentlest in-out
   const eQuint = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
@@ -2130,12 +2133,13 @@ async function build(renderer) {
     const sec = now / 1000;
     if (started < 0) { started = sec; last = sec; }
     const dt = Math.min(sec - last, 0.05); last = sec;
-    const t = reduced ? 99 : T_AT >= 0 ? T_AT : sec - started;
+    const t = reduced ? 99 : T_AT >= 0 ? T_AT : (sec - started) * SPEED;
 
     // 1 — the walls draft themselves in
     for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eQuint(clamp((t - d) / 0.9)));
     const f = sstep(1.0, 2.4, t);
     planMat.opacity = f;
+    sun.shadow.intensity = 0.62 * f;
     if (!faded) {
       fading.forEach(m => (m.opacity = f));
       if (f >= 1) { faded = true; fading.forEach(m => { m.transparent = false; m.needsUpdate = true; }); }
@@ -2164,7 +2168,7 @@ async function build(renderer) {
 
     // 3 — a calm gimbal: small range, slow easing
     if (hasHover && settled) aimTilt();
-    if (!hasHover && settled && sec - lastInput > 2.5) { ptr.tx = Math.sin(t * 0.32) * 0.4; ptr.ty = Math.sin(t * 0.23) * 0.35; }
+    if (!hasHover && settled && sec - lastInput > 2.5) { ptr.tx = Math.sin(t / SPEED * 0.32) * 0.4; ptr.ty = Math.sin(t / SPEED * 0.23) * 0.35; }
     const kk = 1 - Math.exp(-dt * (hasHover ? 1.8 : (sec - lastInput < 2.5 ? 10 : 2)));   // phones: follow touch/tilt almost instantly
     ptr.x += (ptr.tx - ptr.x) * kk;
     ptr.y += (ptr.ty - ptr.y) * kk;
@@ -2174,7 +2178,7 @@ async function build(renderer) {
     const phi = clamp(lerp(0.0001, FRONT.phi, e) - fo * ptr.y * 0.035 * gain, 0.0001, 1.64);
     const theta = thetaAt(e) - fo * ptr.x * 0.13 * gain;
     look.lerpVectors(TOP.look, FRONT.look, e);
-    camera.setViewOffset(lastW, lastH, 0, lift.end, lastW, lastH);
+    camera.setViewOffset(lastW, lastH, 0, liftAt(e), lastW, lastH);
     place(phi, theta, lerp(rTop, rFront, e), look);
     renderer.render(scene, camera);
     if (settled && !reduced && !NO_REVEAL) reveal(dt, sec, !hasHover);
