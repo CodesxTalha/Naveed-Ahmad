@@ -176,42 +176,47 @@
   /* ---------- Work: controls in a side column, the sheet beside them ---------- */
   .proj{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);grid-template-rows:auto auto 1fr;
         grid-template-areas:"head stage" "rooms stage" "views stage";column-gap:clamp(16px,2vw,32px);
-        border-radius:14px;background:var(--surface);padding:clamp(12px,1.2vw,16px)}
+        border-radius:14px;background:var(--surface);padding:clamp(12px,1.2vw,16px);container-type:inline-size}
   .proj__head{grid-area:head;padding:clamp(8px,1vw,16px) clamp(4px,.6vw,8px) 0}
   .proj__head h3{font-size:clamp(18px,1.5vw,24px);font-weight:500;letter-spacing:-.03em;line-height:1.15}
   .proj__head p{margin-top:6px;font-size:clamp(14px,1vw,15px);line-height:1.4;color:var(--muted)}
-  .proj__facts{margin-top:clamp(16px,1.6vw,24px);border-top:1px solid var(--line)}
-  .proj__facts div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-  .proj__facts dt{font-size:13px;color:var(--muted)}
-  .proj__facts dd{font-size:14px;font-weight:500;letter-spacing:-.01em}
-  .chips{grid-area:rooms;display:flex;flex-direction:column;gap:4px;margin-top:clamp(16px,1.6vw,24px)}
-  .chips button{font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;text-align:left;padding:9px 12px;border-radius:8px;border:0;cursor:pointer;
-                background:transparent;color:var(--muted);transition:background-color .25s ease,color .25s ease}
-  .chips button:hover{color:var(--ink);background:var(--bg)}
-  .chips button[aria-pressed="true"]{background:var(--ink);color:#fafafa}
-  .stage{grid-area:stage;position:relative;aspect-ratio:16/10;max-height:min(80vh,900px);width:100%;border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
+  .proj__facts{display:flex;gap:clamp(18px,2vw,28px);margin-top:clamp(14px,1.4vw,20px)}
+  .proj__facts div{display:flex;flex-direction:column}
+  .proj__facts dt{font-size:12px;color:var(--muted)}
+  .proj__facts dd{font-size:15px;font-weight:500;letter-spacing:-.02em}
+  .pick{margin-top:clamp(18px,1.8vw,26px)}
+  .proj__rooms{grid-area:rooms}
+  .proj__views{grid-area:views}
+  .pick__h{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:0 4px 8px}
+  .pick__h::after{content:"";flex:1;height:1px;background:var(--line)}
+  .pick__list{display:flex;flex-direction:column;gap:4px}
+  .pick button{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;text-align:left;
+               padding:5px 12px 5px 5px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:var(--muted);
+               transition:background-color .25s ease,color .25s ease}
+  .pick button img{flex:none;width:56px;height:38px;border-radius:6px;object-fit:cover;background:#fafafa;box-shadow:0 0 0 1px var(--line);transition:box-shadow .25s ease}
+  .pick button:hover{color:var(--ink);background:var(--bg)}
+  .pick button[aria-pressed="true"]{background:var(--ink);color:#fafafa}
+  .pick button[aria-pressed="true"] img{box-shadow:0 0 0 1px rgba(250,250,250,.25)}
+  .stage{grid-area:stage;position:relative;align-self:stretch;min-height:min(45cqw,80vh);width:100%;border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px var(--line)}
   .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(10px,2.4vw,32px);opacity:0;transition:opacity .45s ease}
   .stage img.is-3d{object-fit:cover;padding:0}
   .stage img.on{opacity:1}
   .stage figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;
                     background:rgba(250,250,250,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);pointer-events:none}
-  .seg{grid-area:views;align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:16px;border-radius:10px;background:var(--bg)}
-  .seg button{font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;padding:8px 10px;border-radius:7px;border:0;cursor:pointer;background:transparent;color:var(--muted);
-              transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
-  .seg button:hover{color:var(--ink)}
-  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,20,.08)}
   .proj + .proj{margin-top:0}
   @media (max-width: 1000px){
     .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "rooms" "stage" "views"}
     .proj__head{padding:4px 4px 0}
-    .proj__facts{display:flex;gap:22px;margin-top:14px;border:0}
-    .proj__facts div{flex-direction:column;gap:0;padding:0;border:0}
-    .chips{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:14px -4px 12px;padding:0 4px}
-    .chips::-webkit-scrollbar{display:none}
-    .chips button{flex:none;background:var(--bg)}
-    .seg{grid-template-columns:repeat(4,auto);justify-content:start;width:max-content;max-width:100%;margin-top:12px}
+    .stage{aspect-ratio:16/10;min-height:0}
+    .pick{margin-top:16px}
+    .proj__rooms{margin-bottom:12px}
+    .pick__list{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+    .pick__list::-webkit-scrollbar{display:none}
+    .pick button{flex:none;width:auto;flex-direction:column;align-items:flex-start;gap:6px;padding:5px 5px 8px;font-size:13px}
+    .pick button img{width:104px;height:70px}
+    .pick button span{padding:0 3px}
   }
-  @media (max-width: 700px){ .stage{aspect-ratio:4/3} .seg{width:100%;grid-template-columns:repeat(4,1fr)} .seg button{padding:7px 6px} }
+  @media (max-width: 700px){ .stage{aspect-ratio:4/3} .pick button img{width:88px;height:60px} }
   .tools span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;background:var(--surface)}
 
   /* contact */
@@ -392,9 +397,9 @@
         <div><h3>Two-storey residence</h3><p>Complete interior working-drawing set</p></div>
         <dl class="proj__facts"><div><dt>Sheets</dt><dd>245</dd></div><div><dt>Floors</dt><dd>2</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
       </div>
-      <div class="chips proj__rooms" role="group" aria-label="Room"></div>
+      <div class="pick proj__rooms"><h4 class="pick__h">Room</h4><div class="pick__list" role="group" aria-label="Room"></div></div>
       <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
-      <div class="seg proj__views" role="group" aria-label="Drawing"></div>
+      <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
     </article>
 
     <article class="proj rv" data-proj='{"rooms":{
@@ -404,7 +409,7 @@
         <dl class="proj__facts"><div><dt>Sheets</dt><dd>8</dd></div><div><dt>Room</dt><dd>15&#8242; &times; 23&#8242;</dd></div><div><dt>Drawn in</dt><dd>AutoCAD</dd></div></dl>
       </div>
       <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
-      <div class="seg proj__views" role="group" aria-label="Drawing"></div>
+      <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
     </article>
   </div>
 </section>
@@ -460,7 +465,8 @@
   document.querySelectorAll('.proj').forEach(el => {
     const data = JSON.parse(el.dataset.proj), rooms = Object.keys(data.rooms);
     const [a, b] = el.querySelectorAll('.stage img'), cap = el.querySelector('figcaption');
-    const roomsEl = el.querySelector('.proj__rooms'), viewsEl = el.querySelector('.proj__views');
+    const roomsEl = rooms.length > 1 ? el.querySelector('.proj__rooms .pick__list') : null, viewsEl = el.querySelector('.proj__views .pick__list');
+    if (!roomsEl) el.querySelector('.proj__rooms')?.remove();
     let room = rooms[0], view = '3D view', front = a, seq = 0;
     const src = (r, v) => `assets/work/${data.rooms[r][v]}.webp`;
     const show = () => {
@@ -475,9 +481,14 @@
       for (const btn of roomsEl ? roomsEl.children : []) btn.setAttribute('aria-pressed', btn.dataset.v === room);
       for (const btn of viewsEl.children) btn.setAttribute('aria-pressed', btn.dataset.v === view);
     };
-    const btn = (v, on) => { const x = document.createElement('button'); x.type = 'button'; x.dataset.v = v; x.innerHTML = v; x.addEventListener('click', on); return x; };
-    if (roomsEl) rooms.forEach(r => roomsEl.append(btn(r, () => { const i = Object.keys(data.rooms[room]).indexOf(view); room = r; view = Object.keys(data.rooms[r])[Math.max(0, i)]; renderViews(); show(); })));
-    const renderViews = () => { viewsEl.replaceChildren(...Object.keys(data.rooms[room]).map(v => btn(v, () => { view = v; show(); }))); };
+    const btn = (v, file, on) => {             // a row: thumbnail + label
+      const x = document.createElement('button'); x.type = 'button'; x.dataset.v = v;
+      const t = new Image(128, 88); t.alt = ''; t.loading = 'lazy'; t.decoding = 'async'; t.src = `assets/work/thumbs/${file}.webp`;
+      const l = document.createElement('span'); l.innerHTML = v;
+      x.append(t, l); x.addEventListener('click', on); return x;
+    };
+    if (roomsEl) rooms.forEach(r => roomsEl.append(btn(r, Object.values(data.rooms[r])[0], () => { const i = Object.keys(data.rooms[room]).indexOf(view); room = r; view = Object.keys(data.rooms[r])[Math.max(0, i)]; renderViews(); show(); })));
+    const renderViews = () => { viewsEl.replaceChildren(...Object.entries(data.rooms[room]).map(([v, f]) => btn(v, f, () => { view = v; show(); }))); };
     renderViews();
     show();                                   // the images are lazy: nothing loads until the viewer is near
   });
