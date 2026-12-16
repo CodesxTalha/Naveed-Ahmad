@@ -174,8 +174,8 @@
   .tools{display:flex;flex-wrap:wrap;gap:8px}
 
   /* ---------- Work: controls in a side column, the sheet beside them ---------- */
-  .proj{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);grid-template-rows:auto auto 1fr;
-        grid-template-areas:"head stage" "rooms stage" "views stage";column-gap:clamp(16px,2vw,32px);
+  .proj{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);grid-template-rows:auto auto auto 1fr;
+        grid-template-areas:"head stage" "rooms stage" "views stage" "more stage";column-gap:clamp(16px,2vw,32px);
         border-radius:14px;background:var(--surface);padding:clamp(12px,1.2vw,16px);container-type:inline-size}
   .proj__head{grid-area:head;padding:clamp(8px,1vw,16px) clamp(4px,.6vw,8px) 0}
   .proj__head h3{font-size:clamp(18px,1.5vw,24px);font-weight:500;letter-spacing:-.03em;line-height:1.15}
@@ -191,8 +191,9 @@
   .pick__h::after{content:"";flex:1;height:1px;background:var(--line)}
   .pick__list{display:flex;flex-direction:column;gap:4px}
   .pick button{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;text-align:left;
-               padding:5px 12px 5px 5px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:var(--muted);
+               padding:5px 5px 5px 12px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:var(--muted);
                transition:background-color .25s ease,color .25s ease}
+  .pick button span{flex:1}
   .pick button img{flex:none;width:56px;height:38px;border-radius:6px;object-fit:cover;background:#fafafa;box-shadow:0 0 0 1px var(--line);transition:box-shadow .25s ease}
   .pick button:hover{color:var(--ink);background:var(--bg)}
   .pick button[aria-pressed="true"]{background:var(--ink);color:#fafafa}
@@ -201,11 +202,42 @@
   .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(10px,2.4vw,32px);opacity:0;transition:opacity .45s ease}
   .stage img.is-3d{object-fit:cover;padding:0}
   .stage img.on{opacity:1}
+  .more{grid-area:more;align-self:end;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:20px;
+        font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;padding:12px 14px;border-radius:10px;border:0;cursor:pointer;
+        background:var(--bg);color:var(--ink);transition:background-color .25s ease,color .25s ease}
+  .more:hover{background:#e7e7e4}
+  .more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
+  .more[aria-expanded="true"]{background:var(--ink);color:#fafafa}
+  .more[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .case{position:absolute;inset:0;z-index:2;overflow:auto;background:var(--surface);opacity:0;visibility:hidden;transform:translateY(8px);
+        transition:opacity .4s ease,transform .5s var(--ease),visibility 0s linear .5s;padding:clamp(20px,3vw,48px)}
+  .stage:has(.case.on){box-shadow:none}
+  .case.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .5s var(--ease)}
+  .case__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,3vw,56px);min-height:100%;align-content:center}
+  .case__eyebrow{font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  .case h3{margin-top:12px;font-size:clamp(22px,2.2vw,36px);font-weight:500;line-height:1.08;letter-spacing:-.04em;max-width:16em;text-wrap:balance}
+  .case__main > p{margin-top:14px;max-width:34em;font-size:clamp(15px,1.1vw,17px);line-height:1.5;color:var(--muted)}
+  .case__steps{list-style:none;counter-reset:st;margin-top:clamp(20px,2vw,32px);display:grid;gap:2px}
+  .case__steps li{counter-increment:st;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  .case__steps li::before{content:counter(st,decimal-leading-zero);grid-row:span 2;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
+  .case__steps b{font-size:15px;font-weight:500;letter-spacing:-.015em}
+  .case__steps span{font-size:14px;line-height:1.45;color:var(--muted)}
+  .case__facts{align-self:center;border-radius:12px;background:var(--bg);padding:clamp(16px,1.6vw,24px)}
+  .case__facts div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .case__facts div:first-child{border-top:0;padding-top:0}
+  .case__facts div:last-child{padding-bottom:0}
+  .case__facts dt{font-size:13px;color:var(--muted)}
+  .case__facts dd{font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.01em}
   .stage figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;
                     background:rgba(250,250,250,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);pointer-events:none}
   .proj + .proj{margin-top:0}
   @media (max-width: 1000px){
-    .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "rooms" "stage" "views"}
+    .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "rooms" "stage" "views" "more"}
+    .stage:has(.case.on){aspect-ratio:auto;min-height:0}
+    .case{position:relative;inset:auto;display:none}
+    .case.on{display:block}
+    .stage:has(.case.on) > img, .stage:has(.case.on) > figcaption{display:none}
+    .case__grid{grid-template-columns:1fr}
     .proj__head{padding:4px 4px 0}
     .stage{aspect-ratio:16/10;min-height:0}
     .pick{margin-top:16px}
@@ -214,7 +246,8 @@
     .pick__list::-webkit-scrollbar{display:none}
     .pick button{flex:none;width:auto;flex-direction:column;align-items:flex-start;gap:6px;padding:5px 5px 8px;font-size:13px}
     .pick button img{width:104px;height:70px}
-    .pick button span{padding:0 3px}
+    .pick button span{padding:0 3px;flex:none}
+    .pick button img{order:-1}
   }
   @media (max-width: 700px){ .stage{aspect-ratio:4/3} .pick button img{width:88px;height:60px} }
   .tools span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;background:var(--surface)}
@@ -400,6 +433,31 @@
       <div class="pick proj__rooms"><h4 class="pick__h">Room</h4><div class="pick__list" role="group" aria-label="Room"></div></div>
       <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
       <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
+      <button class="more" type="button" aria-expanded="false"><span>Case study</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button>
+      <template class="case-tpl">
+        <div class="case__grid">
+          <div class="case__main">
+            <span class="case__eyebrow">Case study</span>
+            <h3>One house, drawn room by room, wall by wall.</h3>
+            <p>A complete interior set for a two-storey home: 245 sheets that take every room from its place in the floor plan down to the finish on each wall, so a site team can build it without guessing.</p>
+            <ol class="case__steps">
+              <li><b>Whole-floor plans</b><span>Ground and first floor plans fix where every room, door and window sits.</span></li>
+              <li><b>Room layouts</b><span>Each room gets its own furniture layout with clear dimensions.</span></li>
+              <li><b>Flooring &amp; ceiling</b><span>Tile layouts, false-ceiling drops and lighting points, room by room.</span></li>
+              <li><b>Wall elevations</b><span>Walls A to D drawn flat, with panelling, finishes, sizes and levels.</span></li>
+              <li><b>3D views</b><span>Each room matched to a render, so the client sees it before it's built.</span></li>
+            </ol>
+          </div>
+          <dl class="case__facts">
+            <div><dt>Sheets</dt><dd>245</dd></div>
+            <div><dt>Floors</dt><dd>Ground &amp; first</dd></div>
+            <div><dt>Rooms</dt><dd>Lounge, drawing &amp; dining, kitchen and guest kitchen, bedrooms, baths, powder bath, corridor</dd></div>
+            <div><dt>Per room</dt><dd>Layout, flooring and ceiling plans, then walls A&#8211;D</dd></div>
+            <div><dt>Also</dt><dd>Bath vanities and door details</dd></div>
+            <div><dt>Tools</dt><dd>AutoCAD, with 3D views</dd></div>
+          </dl>
+        </div>
+      </template>
     </article>
 
     <article class="proj rv" data-proj='{"rooms":{
@@ -410,6 +468,29 @@
       </div>
       <figure class="stage"><img alt="" decoding="async" loading="lazy"><img alt="" decoding="async" loading="lazy"><figcaption></figcaption></figure>
       <div class="pick proj__views"><h4 class="pick__h">View</h4><div class="pick__list" role="group" aria-label="View"></div></div>
+      <button class="more" type="button" aria-expanded="false"><span>Case study</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button>
+      <template class="case-tpl">
+        <div class="case__grid">
+          <div class="case__main">
+            <span class="case__eyebrow">Case study</span>
+            <h3>A lounge detailed down to the media wall.</h3>
+            <p>A compact detail set for a ground-floor lounge: eight sheets that settle the furniture, the floor, the ceiling and every wall, with the media wall drawn as the room's centrepiece.</p>
+            <ol class="case__steps">
+              <li><b>3D views</b><span>The room as finished, to agree the look first.</span></li>
+              <li><b>Layout &amp; flooring</b><span>Furniture placed and dimensioned; the floor set out beneath it.</span></li>
+              <li><b>Ceiling plan</b><span>False-ceiling drops with hidden warm lighting.</span></li>
+              <li><b>Wall elevations</b><span>The media wall with its shelves, the feature wall painting and the rest of the room.</span></li>
+            </ol>
+          </div>
+          <dl class="case__facts">
+            <div><dt>Sheets</dt><dd>8</dd></div>
+            <div><dt>Room</dt><dd>Lounge, 15&#8242; &times; 23&#8242;</dd></div>
+            <div><dt>Drawings</dt><dd>3D views, layout, flooring, ceiling and wall elevations</dd></div>
+            <div><dt>Focus</dt><dd>Media wall, shelving and ceiling lighting</dd></div>
+            <div><dt>Tools</dt><dd>AutoCAD, with 3D views</dd></div>
+          </dl>
+        </div>
+      </template>
     </article>
   </div>
 </section>
@@ -469,7 +550,18 @@
     if (!roomsEl) el.querySelector('.proj__rooms')?.remove();
     let room = rooms[0], view = '3D view', front = a, seq = 0;
     const src = (r, v) => `assets/work/${data.rooms[r][v]}.webp`;
+    const moreBtn = el.querySelector('.more'), stageEl = el.querySelector('.stage');
+    const caseEl = document.createElement('div'); caseEl.className = 'case';
+    caseEl.append(el.querySelector('.case-tpl').content.cloneNode(true)); stageEl.append(caseEl);
+    const setCase = on => {
+      caseEl.classList.toggle('on', on); moreBtn.setAttribute('aria-expanded', on);
+      moreBtn.firstElementChild.textContent = on ? 'Back to drawings' : 'Case study';
+      if (on) caseEl.scrollTop = 0;
+      if (on && matchMedia('(max-width: 1000px)').matches) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    moreBtn.addEventListener('click', () => setCase(!caseEl.classList.contains('on')));
     const show = () => {
+      setCase(false);
       const s = src(room, view), my = ++seq, back = front === a ? b : a;
       back.classList.toggle('is-3d', view === '3D view');
       back.alt = `${room}: ${view === '3D view' ? '3D view' : view.toLowerCase() + ' drawing'}`;
@@ -485,7 +577,7 @@
       const x = document.createElement('button'); x.type = 'button'; x.dataset.v = v;
       const t = new Image(128, 88); t.alt = ''; t.loading = 'lazy'; t.decoding = 'async'; t.src = `assets/work/thumbs/${file}.webp`;
       const l = document.createElement('span'); l.innerHTML = v;
-      x.append(t, l); x.addEventListener('click', on); return x;
+      x.append(l, t); x.addEventListener('click', on); return x;
     };
     if (roomsEl) rooms.forEach(r => roomsEl.append(btn(r, Object.values(data.rooms[r])[0], () => { const i = Object.keys(data.rooms[room]).indexOf(view); room = r; view = Object.keys(data.rooms[r])[Math.max(0, i)]; renderViews(); show(); })));
     const renderViews = () => { viewsEl.replaceChildren(...Object.entries(data.rooms[room]).map(([v, f]) => btn(v, f, () => { view = v; show(); }))); };
