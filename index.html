@@ -266,12 +266,15 @@
 
   /* contact */
   .dark{position:relative;overflow:hidden;border-radius:14px;background:var(--dark);color:#fafafa;padding:clamp(24px,4vw,64px)}
-  .dark__body{position:relative;display:grid;gap:clamp(12px,1.2vw,18px);justify-items:start;max-width:min(100%,calc((100% - 8px) * 7 / 12))}
+  .dark__body{position:relative;display:grid;gap:clamp(12px,1.2vw,18px);justify-items:start;max-width:min(100%,34em)}
   .dark h2{font-weight:500;font-size:clamp(28px,4vw,64px);line-height:1.05;letter-spacing:-.04em}
   .dark p{max-width:30em;font-size:clamp(16px,1.15vw,18px);line-height:1.5;color:#bdbdbb;margin-bottom:12px;text-wrap:balance}
   .dark .actions{margin-top:0;justify-content:flex-start}
   .dark__art{position:absolute;right:-2%;bottom:-8%;width:min(44%,640px);opacity:.16;stroke:#fafafa;fill:none;stroke-width:1}
-  .reach{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,2.5fr) minmax(0,2.5fr);gap:8px}
+  .contact{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px}
+  .contact .dark{grid-column:2;grid-row:1}
+  .reach{grid-column:1;grid-row:1;display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+  .reach > *{justify-content:center}
   .reach > *{display:flex;flex-direction:column;gap:4px;padding:clamp(18px,1.6vw,26px) clamp(20px,1.8vw,28px);border-radius:14px;background:var(--surface);transition:background-color .18s ease}
   .reach a:hover{background:#fff}
   .reach small{font-size:13px;color:var(--muted)}
@@ -305,7 +308,9 @@
     .roles p{grid-column:1}
     .roles .tag{grid-column:2;grid-row:2}
     .dark__body{max-width:100%}
-    .reach{grid-template-columns:1fr}
+    .contact{grid-template-columns:1fr}
+    .contact .dark{grid-column:1}
+    .reach{grid-column:1;grid-row:2;grid-template-rows:none}
   }
   @media (max-width: 560px){
     .sec{padding-bottom:88px}
@@ -540,6 +545,7 @@
 
 <section class="sec" id="contact">
   <div class="col">
+    <div class="contact">
     <div class="dark rv">
       <svg class="dark__art" viewBox="0 0 420 300" aria-hidden="true"><path d="M20 280h380"/><path d="M60 280V150h150v130M210 280V190h150v90M40 150h190M190 190h190"/><path d="M110 70h120v80M90 70h160"/><path d="M80 175h50v50H80zM150 175h40v105M240 215h40v25h-40zM300 215h40v25h-40zM140 90h70v40h-70z"/></svg>
       <div class="dark__body">
@@ -555,6 +561,7 @@
       <a href="mailto:muhammadnaveedahmadbader@gmail.com"><small>Email</small><span>muhammadnaveedahmadbader@gmail.com</span></a>
       <a href="https://www.instagram.com/ig__navid/" target="_blank" rel="noopener"><small>Instagram</small><span>@ig__navid</span></a>
       <div><small>Based in</small><span>Islamabad, Pakistan</span></div>
+    </div>
     </div>
   </div>
 </section>
