@@ -1259,6 +1259,270 @@ async function build(renderer) {
     } else addEventListener('deviceorientation', orient);
   }
 
+  /* =========================================================
+     Reveal: around the cursor the house turns into its working drawing.
+     The drawing is the same model, drawn again from the same camera on its own layer
+     (paper fills, ink edges, x-ray hidden lines, cyan glazing, red structure, magenta tags),
+     then shown through a soft, liquid mask that trails the cursor and fades behind it.
+     ========================================================= */
+  const reveal = (() => {
+    const LAYER = 1;
+    const INK = 0x161616, CYAN = 0x0b9bd0, RED = 0xd23a4a;
+    let built = false;
+    const put = (parent, obj, order = 0) => { obj.layers.set(LAYER); obj.renderOrder = order; parent.add(obj); return obj; };
+
+    function buildDrawing() {
+      built = true;
+      const fill = o => new THREE.MeshBasicMaterial({ color: o, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      const paperM = fill(0xfcfcfb), glassM = fill(0xe6f5fb), darkM = fill(0xf1f1ef);
+      const lineM = new THREE.LineBasicMaterial({ color: INK });
+      const glassL = new THREE.LineBasicMaterial({ color: CYAN });
+      const hiddenM = new THREE.LineDashedMaterial({ color: INK, transparent: true, opacity: 0.17, dashSize: 0.16, gapSize: 0.1, depthTest: false, depthWrite: false });
+      const structM = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0.42, depthTest: false, depthWrite: false });
+      const stairM = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.45, depthTest: false, depthWrite: false });
+
+      const meshes = [];
+      house.traverse(o => { if (o.isMesh) meshes.push(o); });
+      for (const m of meshes) {
+        const glassy = m.material === M.glass || m.material === M.rail;
+        const dark = m.material === M.frame || m.material === M.char;
+        put(m.parent, new THREE.Mesh(m.geometry, glassy ? glassM : dark ? darkM : paperM), 0);
+        const eg = new THREE.EdgesGeometry(m.geometry, 20);
+        put(m.parent, new THREE.LineSegments(eg, glassy ? glassL : lineM), 1);
+        if (!glassy) { const h = new THREE.LineSegments(eg, hiddenM); h.computeLineDistances(); put(m.parent, h, 2); }
+      }
+
+      // structure: RCC columns on the main grid, beams and slabs at each level
+      const parts = [];
+      const bx = (x1, x2, y1, y2, z1, z2) => parts.push(new THREE.EdgesGeometry(box(x1, x2, y1, y2, z1, z2)));
+      const GX = [HX1, -1.5, 1.5, HX2], GY = [0, -5.5, -11.5, -16.5, HY2];
+      for (const x of GX) for (const y of [0, -5.5]) bx(x - 0.15, x + 0.15, FFL, FFB + 3.0, y - 0.15, y + 0.15);
+      for (const x of [1.5, HX2]) bx(x - 0.15, x + 0.15, FFB - 0.4, FFB + 3.0, 1.05, 1.35);     // box corners
+      for (const lv of [FFB, FFB + 3.0]) {
+        bx(HX1, HX2, lv - 0.15, lv, HY2, 0);                                                     // slab
+        bx(HX1, HX2, lv - 0.45, lv - 0.15, -0.12, 0.12);                                         // front beam
+      }
+      bx(-1.5, 1.5, FFB + 5.85, FFB + 6.0, -10, 0);
+      const st = new THREE.LineSegments(mergeGeometries(parts), structM); put(house, st, 3);
+
+      // the U-stair in profile, seen through the walls
+      const pts = [];
+      const flight = (x, z0, z1, y0, n) => {           // run from z0 to z1, rising from y0, n risers
+        const dz = (z1 - z0) / n, dy = 0.165;
+        let z = z0, y = y0;
+        for (let i = 0; i < n; i++) { pts.push(x, y, z, x, y + dy, z); pts.push(x, y + dy, z, x, y + dy, z + dz); y += dy; z += dz; }
+        pts.push(x, y0 - 0.2, z0, x, y - 0.2, z);                                                   // soffit
+      };
+      flight(-0.72, -5.65, -8.6, FFL, 10);
+      flight(0.72, -8.6, -5.65, FFL + 1.65, 10);
+      flight(-0.72, -5.65, -8.6, FFB, 10);
+      flight(0.72, -8.6, -5.65, FFB + 1.65, 10);
+      for (const y of [FFL + 1.65, FFB + 1.65]) pts.push(-1.38, y, -8.6, -1.38, y, -9.88, 1.38, y, -8.6, 1.38, y, -9.88, -1.38, y, -9.88, 1.38, y, -9.88);
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      put(house, new THREE.LineSegments(sg, stairM), 3);
+
+      // annotation sheet in the plane of the facade: levels, dimensions, grid, tags, title
+      const X0 = -9.4, X1 = 9.4, Y0 = -1.8, Y1 = 11.8, K = 90;
+      const c = document.createElement('canvas'); c.width = (X1 - X0) * K; c.height = (Y1 - Y0) * K;
+      const g = c.getContext('2d');
+      const E = (x, y) => [(x - X0) * K, (Y1 - y) * K];
+      const ln = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(...E(x1, y1)); g.lineTo(...E(x2, y2)); g.stroke(); };
+      const ft = m => { const i = Math.round(m / 0.0254); return `${Math.floor(i / 12)}'-${i % 12}"`; };
+      const txt = (s, x, y, size, col, align = 'center', weight = 500) => {
+        g.fillStyle = col; g.font = `${weight} ${size * K}px "Inter Tight", sans-serif`; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, ...E(x, y));
+      };
+      const inkS = '#161616', magS = '#d42a8a', cyanS = '#0b9bd0';
+      g.lineCap = 'round';
+      // ground, with earth hatch
+      g.strokeStyle = inkS; g.lineWidth = 3; ln(-8.9, 0, 8.9, 0);
+      g.lineWidth = 1; g.strokeStyle = 'rgba(22,22,22,.45)';
+      for (let x = -8.8; x < 8.8; x += 0.22) ln(x, 0, x - 0.22, -0.22);
+      // levels
+      const LV = [[0, 'N.G.L.'], [FFL, 'F.F.L.'], [FFB, 'FIRST FLOOR'], [FFB + 3.22, 'ROOF'], [FFB + 6.22, 'TOWER']];
+      for (const [y, name] of LV) {
+        g.strokeStyle = 'rgba(22,22,22,.4)'; g.setLineDash([8, 6]); ln(7.8, y, 8.5, y); g.setLineDash([]);
+        g.fillStyle = inkS; g.beginPath(); g.moveTo(...E(8.5, y)); g.lineTo(...E(8.36, y + 0.2)); g.lineTo(...E(8.64, y + 0.2)); g.closePath(); g.fill();
+        g.strokeStyle = inkS; g.lineWidth = 1.2; ln(8.5, y + 0.2, 9.3, y + 0.2);
+        txt(`${y ? '+' : '±'}${ft(y)}`, 8.72, y + 0.42, 0.2, inkS, 'left', 600);
+        txt(name, 8.72, y + 0.68, 0.15, 'rgba(22,22,22,.6)', 'left');
+      }
+      // dimension strings along the bottom
+      const dimRow = (xs, y, labels) => {
+        g.strokeStyle = inkS; g.lineWidth = 1.1; ln(xs[0], y, xs[xs.length - 1], y);
+        xs.forEach(x => { ln(x, y - 0.12, x, y + 0.12); g.lineWidth = 2; ln(x - 0.08, y - 0.08, x + 0.08, y + 0.08); g.lineWidth = 1.1; });
+        for (let i = 0; i < xs.length - 1; i++) txt(labels ? labels[i] : ft(xs[i + 1] - xs[i]), (xs[i] + xs[i + 1]) / 2, y + 0.2, 0.19, inkS);
+      };
+      dimRow([PLOT.x1, HX1, -1.5, 1.5, HX2, PLOT.x2], -0.75);
+      dimRow([PLOT.x1, PLOT.x2], -1.4, [`${ft(PLOT.x2 - PLOT.x1)}  PLOT FRONTAGE`]);
+      // heights on the left
+      {
+        const ys = [0, FFL, FFB, FFB + 3.22, FFB + 6.22], x = -8.55;
+        g.strokeStyle = inkS; g.lineWidth = 1.1; ln(x, ys[0], x, ys[ys.length - 1]);
+        ys.forEach(y => { ln(x - 0.12, y, x + 0.12, y); g.lineWidth = 2; ln(x - 0.08, y - 0.08, x + 0.08, y + 0.08); g.lineWidth = 1.1; });
+        for (let i = 0; i < ys.length - 1; i++) {
+          g.save(); g.translate(...E(x - 0.2, (ys[i] + ys[i + 1]) / 2)); g.rotate(-Math.PI / 2);
+          g.fillStyle = inkS; g.font = `500 ${0.17 * K}px "Inter Tight", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          if (ys[i + 1] - ys[i] > 0.9) g.fillText(ft(ys[i + 1] - ys[i]), 0, 0); g.restore();
+        }
+      }
+      // structural grid
+      ['A', 'B', 'C', 'D'].forEach((l, i) => {
+        const x = GX[i];
+        g.strokeStyle = 'rgba(210,58,74,.55)'; g.lineWidth = 1; g.setLineDash([14, 5, 3, 5]); ln(x, 10.55, x, -0.3); g.setLineDash([]);
+        g.strokeStyle = '#d23a4a'; g.lineWidth = 1.4; g.beginPath(); g.arc(...E(x, 10.85), 0.3 * K, 0, Math.PI * 2); g.stroke();
+        txt(l, x, 10.85, 0.26, '#d23a4a', 'center', 600);
+      });
+      // window and door tags
+      const tag = (s, x, y, lx, ly) => {
+        g.strokeStyle = magS; g.lineWidth = 1.2; ln(x, y, lx, ly);
+        const w = 0.2 * s.length + 0.22, h = 0.34;
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(...E(lx - w / 2, ly + h / 2), w * K, h * K);
+        g.strokeRect(...E(lx - w / 2, ly + h / 2), w * K, h * K);
+        txt(s, lx, ly, 0.2, magS, 'center', 600);
+      };
+      tag('W1', -4.2, FFL + 1.6, -5.2, FFL + 2.95);
+      tag('D1', 0.35, FFL + 1.2, 1.15, FFL + 0.55);
+      tag('W2', -4.2, FFB + 1.8, -5.4, FFB + 3.6);
+      tag('W3', 0.2, FFB + 4.2, 1.1, FFB + 4.9);
+      tag('W4', 4.2, FFB + 1.9, 5.5, FFB + 3.6);
+      tag('W5', 2.95, FFL + 1.7, 3.6, FFL + 2.7);
+      tag('G1', 4.0, 1.0, 4.0, -0.25);
+      // notes
+      txt('STONE CLADDING', -1.15, FFB + 6.6, 0.15, cyanS, 'right');
+      g.strokeStyle = cyanS; ln(-1.1, FFB + 6.6, -0.5, FFB + 5.2);
+      txt('ALUMINIUM FINS @ 1\'-2" c/c', 6.95, FFB + 3.62, 0.15, cyanS, 'right');
+      txt('GLASS RAILING 3\'-6" H', -6.9, FFB + 1.55, 0.15, cyanS, 'left');
+      // title
+      txt('FRONT ELEVATION', -8.9, 11.25, 0.34, inkS, 'left', 600);
+      g.strokeStyle = inkS; g.lineWidth = 2; ln(-8.9, 10.98, -5.35, 10.98); g.lineWidth = 1; ln(-8.9, 10.92, -5.35, 10.92);
+      txt('SCALE 1/8" = 1\'-0"   ·   DWG A-201', -8.9, 10.68, 0.16, 'rgba(22,22,22,.6)', 'left');
+
+      const at = new THREE.CanvasTexture(c); at.colorSpace = THREE.SRGBColorSpace; at.anisotropy = aniso;
+      const ann = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Y1 - Y0),
+        new THREE.MeshBasicMaterial({ map: at, transparent: true, depthTest: false, depthWrite: false }));
+      ann.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, 1.0);
+      put(scene, ann, 4);
+    }
+
+    /* ---- render targets: the drawing, and the mask (ping-pong, low resolution) ---- */
+    const size = new THREE.Vector2();
+    const rtDraw = new THREE.WebGLRenderTarget(4, 4, { samples: 4 });
+    const mk = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    let mA = mk(), mB = mk();
+    const MS = 3;                                        // mask is a third of the drawing buffer
+    const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const tri = new THREE.BufferGeometry();
+    tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+    const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+    const maskMat = new THREE.ShaderMaterial({
+      uniforms: { prev: { value: null }, a: { value: new THREE.Vector2() }, b: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2(1, 1) },
+                  rad: { value: 40 }, decay: { value: 0.96 }, on: { value: 0 }, time: { value: 0 } },
+      vertexShader: VS,
+      fragmentShader: `
+        uniform sampler2D prev; uniform vec2 a, b, res; uniform float rad, decay, on, time; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float t = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0., 1.); return length(pa - ba * t); }
+        void main(){
+          vec2 p = vUv * res;
+          float m = max(texture2D(prev, vUv).r * decay - 0.002, 0.);
+          float w = n(p / rad * 1.6 + time * 0.5) * 0.6 + n(p / rad * 3.7 - time * 0.8) * 0.4;   // liquid edge
+          float d = seg(p, a * res, b * res) + (w - 0.5) * rad * 0.7;
+          float brush = (1. - smoothstep(rad * 0.3, rad, d)) * on;
+          gl_FragColor = vec4(max(m, brush), 0., 0., 1.);
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    const compMat = new THREE.ShaderMaterial({
+      uniforms: { draw: { value: rtDraw.texture }, mask: { value: null }, res: { value: new THREE.Vector2(1, 1) } },
+      vertexShader: VS,
+      fragmentShader: `
+        uniform sampler2D draw, mask; uniform vec2 res; varying vec2 vUv;
+        void main(){
+          float m = texture2D(mask, vUv).r;
+          float a = smoothstep(0.3, 0.42, m);
+          float rim = smoothstep(0.2, 0.27, m) * (1. - smoothstep(0.27, 0.34, m));
+          vec3 c = texture2D(draw, vUv).rgb;
+          vec2 g = abs(fract(vUv * res / 28. - 0.5) - 0.5) * 28.;                  // faint drafting grid
+          c *= 1. - 0.05 * (1. - smoothstep(0., 1.2, min(g.x, g.y)));
+          vec3 cy = vec3(0.02, 0.2, 0.35);
+          gl_FragColor = vec4(mix(cy, c, a), max(a, rim * 0.3));
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthTest: false, depthWrite: false,
+    });
+    const quad = new THREE.Mesh(tri, maskMat); quad.frustumCulled = false;
+    const quadScene = new THREE.Scene(); quadScene.add(quad);
+
+    /* ---- input: cursor or finger over the hero ---- */
+    const cv = renderer.domElement;
+    const pt = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, inside: false, last: -1e9 };
+    const toUv = (cx, cy) => { const r = cv.getBoundingClientRect(); return [(cx - r.left) / r.width, 1 - (cy - r.top) / r.height, cy >= r.top && cy <= r.bottom && cx >= r.left && cx <= r.right]; };
+    const move = (cx, cy) => { const [x, y, ins] = toUv(cx, cy); pt.x = x; pt.y = y; pt.inside = ins && cy > 64; pt.last = performance.now() / 1000; };
+    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener('pointerleave', () => { pt.inside = false; });
+    const hero = $('.hero');
+    hero.addEventListener('touchstart', e => { const t = e.touches[0]; move(t.clientX, t.clientY); pt.px = pt.x; pt.py = pt.y; }, { passive: true });
+    hero.addEventListener('touchmove', e => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+    hero.addEventListener('touchend', () => { pt.inside = false; }, { passive: true });
+
+    // a sweep across the house shows the effect once it settles (and again on phones when idle)
+    let sweepAt = -1, energy = 0;
+    const v3 = new THREE.Vector3();
+    const proj = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2, (v3.y + 1) / 2]; };
+
+    return function step(dt, sec, isTouch) {
+      if (!built) { buildDrawing(); sweepAt = sec + 0.5; }
+      renderer.getDrawingBufferSize(size);
+      const mw = Math.max(2, Math.round(size.x / MS)), mh = Math.max(2, Math.round(size.y / MS));
+      if (rtDraw.width !== size.x || rtDraw.height !== size.y) rtDraw.setSize(size.x, size.y);
+      if (mA.width !== mw || mA.height !== mh) { mA.setSize(mw, mh); mB.setSize(mw, mh); }
+
+      let on = pt.inside && sec - pt.last < (isTouch ? 0.6 : 1e9) ? 1 : 0;
+      let x = pt.x, y = pt.y;
+      if (isTouch && !on && sec - pt.last > 6 && sec > sweepAt + 9) sweepAt = sec;
+      const k = (sec - sweepAt) / 2.6;
+      if (!on && k >= 0 && k <= 1) {                       // sweep left → right along the facade
+        const [ax, ay] = proj(HX1 + 0.5, FFL + 3.6, 0.5), [bx, by] = proj(HX2 - 0.5, FFL + 3.0, 0.5);
+        const e2 = 0.5 - 0.5 * Math.cos(Math.PI * k);
+        x = lerp(ax, bx, e2); y = lerp(ay, by, e2) + Math.sin(k * Math.PI * 2) * 0.05; on = 1;
+        if (k < 0.02) { pt.px = x; pt.py = y; }
+      }
+      energy = on ? 1 : energy * Math.exp(-dt * 1.5);
+      if (energy < 0.004) { pt.px = x; pt.py = y; return; }
+
+      // mask
+      const U = maskMat.uniforms;
+      U.prev.value = mA.texture; U.a.value.set(pt.px, pt.py); U.b.value.set(x, y);
+      U.res.value.set(mw, mh); U.rad.value = Math.min(mw, mh) * (isTouch ? 0.2 : 0.17);
+      U.decay.value = Math.exp(-dt * 1.7); U.on.value = on; U.time.value = sec;
+      pt.px = x; pt.py = y;
+      quad.material = maskMat;
+      renderer.setRenderTarget(mB); renderer.render(quadScene, quadCam);
+      [mA, mB] = [mB, mA];
+
+      // drawing
+      const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+      camera.layers.set(LAYER);
+      renderer.setRenderTarget(rtDraw);
+      renderer.setClearColor(0xf6f6f4, 1); renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setClearColor(0x000000, 0);
+      camera.layers.set(0);
+      renderer.shadowMap.autoUpdate = sm;
+
+      // composite over the rendered house
+      renderer.setRenderTarget(null);
+      compMat.uniforms.mask.value = mA.texture; compMat.uniforms.res.value.copy(size);
+      quad.material = compMat;
+      const ac = renderer.autoClear; renderer.autoClear = false;
+      renderer.render(quadScene, quadCam);
+      renderer.autoClear = ac;
+    };
+  })();
+
   /* ---------- timeline ----------
      0.0 – 1.9 s  walls draw themselves along their length
      1.2 – 2.4 s  plan line-work, porch and base fade in
@@ -1289,7 +1553,7 @@ async function build(renderer) {
     // 2 — one continuous move: tilt, turn and rise share the same slow curve
     const p = clamp((t - T_TURN0) / T_TURN);
     const e = eQuint(p) * 0.35 + eSine(p) * 0.65;                  // long, soft acceleration and landing
-    cut.constant = lerp(CUT, 9.5, eSine(clamp((p - 0.05) / 0.8)));
+    cut.constant = lerp(CUT, 12, eSine(clamp((p - 0.05) / 0.8)));
     uPoche.value = 1 - sstep(0.0, 0.3, p);                         // dark cut caps fade before the walls grow
     groundLineMat.opacity = sstep(0.7, 1, p) * 0.32;
     contactMat.opacity = 0.32 * f;
@@ -1311,6 +1575,7 @@ async function build(renderer) {
     camera.setViewOffset(lastW, lastH, 0, liftAt(e), lastW, lastH);
     place(phi, theta, lerp(rTop, rFront, e), look);
     renderer.render(scene, camera);
+    if (settled && !reduced) reveal(dt, sec, !hasHover);
   }
 
   renderer.compile(scene, camera);
