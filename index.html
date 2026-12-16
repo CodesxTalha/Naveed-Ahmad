@@ -63,6 +63,11 @@
   .btn--cta{padding:0 5px 0 18px;gap:16px}
   .btn__icon{display:grid;place-items:center;width:30px;height:30px;border-radius:5px;background:rgba(250,250,250,.12);transition:background-color .18s ease}
   .btn--cta:hover .btn__icon{background:rgba(250,250,250,.2)}
+  .btn__icon{position:relative;overflow:hidden}
+  .btn__icon svg{position:absolute;left:calc(50% - 7px);top:calc(50% - 7px);transition:transform .5s var(--ease)}
+  .btn__icon svg + svg{transform:translateX(-26px)}
+  .btn--cta:hover .btn__icon svg{transform:translateX(26px)}
+  .btn--cta:hover .btn__icon svg + svg{transform:none}
   .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .dark .btn--light{background:#fafafa}
   .dark .btn--ghost{background:rgba(250,250,250,.08);color:#fafafa}
@@ -116,14 +121,17 @@
   @media (prefers-reduced-motion: reduce){ .loader i{animation:none;transform:translateX(75%)} .nav-stuck .nav{animation:none} }
   .intro{position:absolute;left:0;right:0;top:calc(var(--model-bottom, 62vh) + var(--intro-gap, 40px));
          padding:0 var(--side);text-align:center;display:flex;flex-direction:column;align-items:center}
-  .intro > *{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .8s var(--ease)}
-  .settled .intro > *{opacity:1;transform:none}
-  .settled .intro > :nth-child(2){transition-delay:.09s}
-  .settled .intro > :nth-child(3){transition-delay:.18s}
-  .intro h1{font-weight:500;font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.04em}
-  .intro p{margin-top:14px;max-width:31em;font-size:clamp(16px,1.5vw,19px);line-height:1.35;letter-spacing:-.01em;color:var(--muted);text-wrap:balance}
+  .intro__in{width:100%;max-width:var(--wide);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:8px;align-items:end;text-align:left}
+  .intro h1,.intro p,.intro .actions{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .8s var(--ease)}
+  .settled .intro h1,.settled .intro p,.settled .intro .actions{opacity:1;transform:none}
+  .settled .intro p{transition-delay:.09s}
+  .settled .intro .actions{transition-delay:.18s}
+  .intro h1{font-weight:500;font-size:clamp(34px,4.4vw,72px);line-height:.98;letter-spacing:-.05em}
+  .intro__side{justify-self:end;width:min(100%,30em);padding-bottom:2px}
+  .intro p{font-size:clamp(15px,1.2vw,19px);line-height:1.45;letter-spacing:-.01em;color:var(--muted);text-wrap:pretty}
   .intro p b{font-weight:400;color:var(--ink)}
   .actions{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .intro .actions{margin-top:clamp(18px,1.6vw,24px);justify-content:flex-start}
   .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 
   /* ---------- Sections: one 12-column grid, split 7 / 5 ---------- */
@@ -312,10 +320,11 @@
     .card__art{height:76px}
     .card__art svg{width:60px;height:60px}
   }
-  @media (max-width: 700px){ .intro h1{font-size:7.4vw;white-space:nowrap} .intro p{font-size:16px} }
+  @media (max-width: 700px){ .intro__in{grid-template-columns:1fr;row-gap:14px} .intro__side{justify-self:start;width:100%} .intro h1{font-size:10vw} .intro p{font-size:16px} }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    #scene,.nav,.intro > *,.rv,.sheet{transition:none}
+    #scene,.nav,.intro h1,.intro p,.intro .actions,.rv,.sheet{transition:none}
+    .btn__icon svg{transition:none}
     .rv{opacity:1;transform:none}
   }
 </style>
@@ -356,12 +365,16 @@
   <div class="loader" aria-hidden="true"><i></i></div>
   <canvas id="scene" role="img" aria-label="A house drawing itself as a floor plan, then turning into its front elevation"></canvas>
   <div class="intro">
-    <h1><span class="muted">Drawings</span> drafted with care.</h1>
+   <div class="intro__in">
+    <h1>Drawings <span class="muted">drafted<br class="br"> with</span> care.</h1>
+    <div class="intro__side">
     <p>Freelance draftsman in Islamabad, preparing <b>floor plans</b>, <b>elevations</b>, <b>submission sets</b> and <b>interior drawings</b> in AutoCAD and SketchUp.</p>
     <div class="actions">
       <a class="btn btn--light" href="#services">View services</a>
-      <a class="btn btn--dark btn--cta" href="#contact">Start a project<span class="btn__icon"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
+      <a class="btn btn--dark btn--cta" href="#contact">Start a project<span class="btn__icon"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a>
     </div>
+    </div>
+   </div>
   </div>
   <noscript><style>.loader{display:none}</style><div class="msg">This page needs JavaScript to show the drawing.</div></noscript>
 </section>
@@ -1705,7 +1718,7 @@ async function build(renderer) {
 
     const narrow = w < 700;
     const introH = $('.intro').offsetHeight;
-    const gap = narrow ? 36 : 44, bottom = narrow ? 56 : 64;
+    const gap = narrow ? 52 : 80, bottom = narrow ? 56 : 64;   // clear of the lawn, which spreads below the house's base
     let fill = narrow ? 0.9 : 0.5, endBox, group, off = 0;
     for (let i = 0; i < 14; i++) {
       // final: the house and the copy centred as one group between the nav and the bottom
