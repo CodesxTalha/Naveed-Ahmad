@@ -214,11 +214,11 @@
   .more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
   .more[aria-expanded="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
   .more[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .case{position:absolute;inset:0;z-index:2;overflow:auto;background:var(--surface);opacity:0;visibility:hidden;transform:translateY(8px);
+  .case{position:absolute;inset:0;z-index:2;overflow:hidden;background:var(--surface);opacity:0;visibility:hidden;transform:translateY(8px);
         transition:opacity .4s ease,transform .5s var(--ease),visibility 0s linear .5s;padding:clamp(20px,3vw,48px)}
   .stage:has(.case.on){box-shadow:none}
   .stage:has(.case.on) > img.on{opacity:0}
-  .case.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .5s var(--ease)}
+  .case.on{position:relative;inset:auto;min-height:100%;opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .5s var(--ease)}
   .case__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,3.4vw,64px);min-height:100%;align-content:center}
   .case__eyebrow{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
   .case h3{margin-top:14px;font-size:clamp(26px,3vw,52px);line-height:1.02;font-weight:500;line-height:1.08;letter-spacing:-.04em;max-width:16em;text-wrap:balance}
@@ -569,7 +569,6 @@
     const setCase = on => {
       caseEl.classList.toggle('on', on); moreBtn.setAttribute('aria-expanded', on);
       moreBtn.firstElementChild.textContent = on ? 'Back to drawings' : 'Read the case study';
-      if (on) caseEl.scrollTop = 0;
       if (on && matchMedia('(max-width: 1000px)').matches) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     moreBtn.addEventListener('click', () => setCase(!caseEl.classList.contains('on')));
