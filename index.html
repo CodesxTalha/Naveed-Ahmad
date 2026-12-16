@@ -636,6 +636,7 @@ const ROOMS = [            // [x1, y1, x2, y2, finish, name]
 ];
 const PORCH = [1.5, -5.5, HX2, 0];                         // car porch, at driveway level
 const PORCH_Z = 0.15;
+const PIER = [HX2 - 0.4, 0.82, HX2 + 0.1, 1.32];             // column under the box's free corner, flush with its faces
 const STEPS = { x1: -1.25, x2: 1.25, d: 0.32, n: 2 };     // two treads down from the portico
 const FOOT = [[HX1, HY2, HX2, -5.5], [HX1, -5.5, 1.5, 0]];
 const GATE = { x1: 1.55, x2: 6.45 };
@@ -704,6 +705,7 @@ function planTexture() {
   }
   // car porch
   fillR(...PORCH, '#f6f6f4'); grid(...PORCH, 0.6, 'rgba(22,22,22,.1)');
+  fillR(...PIER, INK);
   // portico steps
   fillR(STEPS.x1, 0, STEPS.x2, STEPS.n * STEPS.d, '#fafaf9');
   pen(1.1);
@@ -1196,9 +1198,10 @@ async function build(renderer) {
     S.add(box(STEPS.x1, STEPS.x2, 0, top, 0, STEPS.d * (i + 1)), M.trim);
   }
   const slab = (x1, x2, y1, y2, z1, z2, m = M.trim) => S.add(box(x1, x2, z1, z2, y1, y2), m);
-  slab(-1.5, 1.5, -1.5, 0.18, FFB - 0.3, FFB);                    // portico soffit
+  slab(-1.68, 1.68, -1.5, 0.3, FFB - 0.3, FFB);                   // portico canopy, 12 cm proud of the stone (a shared face flickers)
   slab(HX1 - 0.1, -1.5, -1.5, 0.05, FFB - 0.3, FFB);              // balcony
-  slab(1.5, HX2 + 0.1, -5.5, 1.32, FFB - 0.4, FFB);               // floor of the cantilevered box
+  slab(1.5, HX2 + 0.1, -5.5, 1.32, FFB - 0.4, FFB);               // floor of the box
+  S.add(box(PIER[0], PIER[2], 0, FFB - 0.4, PIER[1], PIER[3]), M.white);      // and the column that carries its free corner
   slab(HX1 - 0.4, -1.5, -16.8, 0.65, FFB + 3.0, FFB + 3.22);       // west roof, thin overhang
   slab(1.5, HX2 + 0.35, -16.8, 1.55, FFB + 3.0, FFB + 3.22);        // east roof
   slab(-1.5, 1.5, -16.8, -10, FFB + 3.0, FFB + 3.22);              // between
@@ -1704,6 +1707,7 @@ async function build(renderer) {
       const GX = [HX1, -1.5, 1.5, HX2], GY = [0, -5.5, -11.5, -16.5, HY2];
       for (const x of GX) for (const y of [0, -5.5]) bx(x - 0.15, x + 0.15, FFL, FFB + 3.0, y - 0.15, y + 0.15);
       for (const x of [1.5, HX2]) bx(x - 0.15, x + 0.15, FFB - 0.4, FFB + 3.0, 1.05, 1.35);     // box corners
+      bx(PIER[0], PIER[2], 0, FFB - 0.4, PIER[1], PIER[3]);                                      // its column
       for (const lv of [FFB, FFB + 3.0]) {
         bx(HX1, HX2, lv - 0.15, lv, HY2, 0);                                                     // slab
         bx(HX1, HX2, lv - 0.45, lv - 0.15, -0.12, 0.12);                                         // front beam
