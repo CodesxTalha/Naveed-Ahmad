@@ -257,12 +257,12 @@
     .proj__rooms{margin-bottom:12px}
     .pick__list{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
     .pick__list::-webkit-scrollbar{display:none}
-    .pick button{flex:none;width:auto;flex-direction:column;align-items:flex-start;gap:6px;padding:5px 5px 8px;font-size:13px}
+    .pick button{flex:none;width:114px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;padding:5px 5px 9px;font-size:13px;line-height:1.25}
     .pick button img{width:104px;height:70px}
-    .pick button span{padding:0 3px;flex:none}
+    .pick button span{padding:0 3px;flex:none;text-align:left;overflow-wrap:anywhere}
     .pick button img{order:-1}
   }
-  @media (max-width: 700px){ .stage{aspect-ratio:4/3} .pick button img{width:88px;height:60px} }
+  @media (max-width: 700px){ .stage{aspect-ratio:4/3} .pick button{width:98px} .pick button img{width:88px;height:60px} }
   .tools span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;background:var(--surface)}
 
   /* contact */
