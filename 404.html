@@ -68,14 +68,12 @@
   .tb small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .tb span{font-size:14px;font-weight:500;letter-spacing:-.01em}
 
-  .copy{background:var(--surface);border-radius:14px;padding:clamp(24px,3vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+  .copy{padding:0 0 0 clamp(24px,4vw,72px);display:flex;flex-direction:column;justify-content:center;gap:clamp(28px,2.6vw,40px)}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .eyebrow i{width:6px;height:6px;border-radius:50%;background:#c0392b;opacity:.85}
   h1{margin-top:clamp(16px,1.6vw,24px);font-weight:500;font-size:clamp(36px,4.4vw,72px);line-height:1;letter-spacing:-.05em;text-wrap:balance}
   .copy p{margin-top:clamp(14px,1.4vw,22px);max-width:30em;font-size:clamp(16px,1.2vw,19px);line-height:1.5;color:var(--muted);text-wrap:pretty}
   .actions{display:flex;flex-wrap:wrap;gap:8px}
-  .actions .btn--light{background:var(--bg)}
-  .actions .btn--light:hover{background:#e8e8e5}
 
   .foot{padding:0 var(--side) 28px}
   .foot__in{max-width:var(--wide);margin:0 auto;display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted);
@@ -104,9 +102,9 @@
   @keyframes rise{to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){ .draw,.fade,.rise{animation:none;stroke-dashoffset:0;opacity:1;transform:none} .t{opacity:.55} .miss-x{opacity:.5} }
 
-  @media (max-width: 1000px){ .grid{grid-template-columns:1fr} .copy{order:-1;gap:28px} }
+  @media (max-width: 1000px){ .grid{grid-template-columns:1fr} .sheet{display:none} .copy{padding:0;align-items:center;text-align:center;gap:28px} .copy p{margin-left:auto;margin-right:auto} .actions{justify-content:center} }
   @media (max-width: 860px){ .links{display:none} .nav__bar{grid-template-columns:1fr auto} }
-  @media (max-width: 560px){ .tb{grid-template-columns:1fr 1fr} .tb > div:last-child{display:none} .foot__in{flex-direction:column;gap:6px} }
+  @media (max-width: 560px){ .foot__in{flex-direction:column;align-items:center;gap:6px;text-align:center} }
 </style>
 </head>
 <body>
@@ -139,14 +137,14 @@
           </g>
           <!-- walls -->
           <path class="w draw" pathLength="1" d="M400 50H60V330H120M160 330H540V190" style="animation-delay:.15s"/>
-          <path class="w draw" pathLength="1" d="M240 50V170M240 210V330M400 50V190" style="animation-delay:.45s"/>
+          <path class="w draw" pathLength="1" d="M240 50V90M240 130V330M400 50V190" style="animation-delay:.45s"/>
           <path class="w draw" pathLength="1" d="M60 190H140M180 190H240" style="animation-delay:.55s"/>
           <path class="w draw" pathLength="1" d="M240 190H300M340 190H540" style="animation-delay:.65s"/>
           <path class="w draw" pathLength="1" d="M400 330V250M400 210V190" style="animation-delay:.75s"/>
           <!-- doors -->
           <g class="fade" style="animation-delay:1s">
             <path class="t" d="M140 190V150A40 40 0 0 1 180 190"/>
-            <path class="t" d="M240 170H280A40 40 0 0 1 240 210"/>
+            <path class="t" d="M240 90H280A40 40 0 0 1 240 130"/>
             <path class="t" d="M300 190V230A40 40 0 0 0 340 190"/>
             <path class="t" d="M120 330V290A40 40 0 0 1 160 330"/>
             <path class="t" d="M400 210H440A40 40 0 0 1 400 250"/>
@@ -154,7 +152,7 @@
           <!-- furniture hints -->
           <g class="fade" style="animation-delay:1.15s">
             <rect class="t" x="90" y="78" width="70" height="56" rx="3"/><path class="t" d="M90 92H160"/>
-            <rect class="t" x="270" y="90" width="90" height="40" rx="6"/>
+            <rect class="t" x="298" y="78" width="84" height="38" rx="6"/>
             <rect class="t" x="270" y="240" width="96" height="44" rx="4"/>
             <circle class="t" cx="282" cy="262" r="5"/><circle class="t" cx="354" cy="262" r="5"/>
             <path class="t" d="M420 300H520V316H420Z"/><path class="t" d="M80 230H120V310H80Z"/>
