@@ -2184,12 +2184,18 @@ async function build(renderer) {
     look.lerpVectors(TOP.look, FRONT.look, e);
     camera.setViewOffset(lastW, lastH, 0, liftAt(e), lastW, lastH);
     place(phi, theta, lerp(rTop, rFront, e), look);
+    const dc = camera.position.distanceTo(bounds.center);
+    camera.near = Math.max(0.5, dc - bounds.radius); camera.far = dc + bounds.radius;
+    camera.updateProjectionMatrix();
     renderer.render(scene, camera);
     if (settled && !reduced && !NO_REVEAL) reveal(dt, sec, !hasHover);
   }
 
   // warm-up: draw once with everything shown (the canvas is still hidden), so nothing compiles or uploads mid-turn
   for (const g of env.grow) g.visible = true;
+  // depth range: hug the scene, so thin layers (floor, plan, lawn, shadows) never fight on phone GPUs
+  const bounds = new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere());
+  bounds.radius += 2;
   scene.traverse(o => { const ms = o.material ? [].concat(o.material) : [];
     for (const m of ms) for (const k in m) if (m[k] && m[k].isTexture) renderer.initTexture(m[k]); });
   renderer.compile(scene, camera);
