@@ -580,6 +580,26 @@
 
 <script>
 /* Top bar, menu and scroll entrances — independent of the 3D scene */
+/* Links like /#contact still open on that section, but the #section is then dropped from the address,
+   and the browser never restores an old scroll spot, so a reload always starts at the top */
+(() => {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const clean = () => { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); };
+  const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) {
+    const land = () => { target.scrollIntoView({ behavior: 'instant', block: 'start' }); clean(); };
+    if (document.readyState === 'complete') land(); else addEventListener('load', land, { once: true });
+  } else { clean(); scrollTo(0, 0); }
+  addEventListener('hashchange', clean);
+  // in-page links: glide to the section without writing #section into the address
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+    e.preventDefault();
+    if (el && id !== 'top') el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
 (() => {
   const nav = document.getElementById('nav'), root = document.documentElement, toggle = document.getElementById('toggle');
   // work viewers: rooms × views, cross-fading between two stacked images
