@@ -46,7 +46,12 @@
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   *{-webkit-tap-highlight-color:transparent}
-  html{background:var(--bg);color:var(--ink);scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+  html{background:var(--bg);color:var(--ink);scroll-padding-top:var(--nav)}
+  /* Lenis (smooth scrolling) */
+  html.lenis,html.lenis body{height:auto}
+  .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+  .lenis [data-lenis-prevent]{overscroll-behavior:contain}
+  .lenis.lenis-smooth iframe{pointer-events:none}
   body{font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
   ::selection{background:var(--ink);color:var(--surface)}
@@ -578,26 +583,34 @@
   </div>
 </footer>
 
+<script src="assets/vendor/lenis/lenis.min.js"></script>
 <script>
 /* Top bar, menu and scroll entrances — independent of the 3D scene */
-/* Links like /#contact still open on that section, but the #section is then dropped from the address,
-   and the browser never restores an old scroll spot, so a reload always starts at the top */
+/* Smooth scrolling (Lenis), and section links: a shared link like /#contact opens on that section,
+   then the #contact is dropped from the address; reloads always start at the top */
 (() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lenis = window.lenis = !still && window.Lenis ? new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1 }) : null;
+  const go = (el, immediate) => {
+    if (!el) { lenis ? lenis.scrollTo(0, { immediate }) : scrollTo({ top: 0, behavior: immediate || still ? 'instant' : 'smooth' }); return; }
+    if (lenis) { if (immediate) lenis.resize(); lenis.scrollTo(el, { immediate }); }   // (Lenis already keeps scroll-padding-top: the nav)
+    else el.scrollIntoView({ behavior: immediate || still ? 'instant' : 'smooth', block: 'start' });
+  };
+  window.goTo = go;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const clean = () => { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); };
   const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target) {
-    const land = () => { target.scrollIntoView({ behavior: 'instant', block: 'start' }); clean(); };
+    const land = () => requestAnimationFrame(() => { go(target, true); clean(); });   // once the page has its full height
     if (document.readyState === 'complete') land(); else addEventListener('load', land, { once: true });
   } else { clean(); scrollTo(0, 0); }
   addEventListener('hashchange', clean);
-  // in-page links: glide to the section without writing #section into the address
+  // in-page links glide to their section, and never write #section into the address
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
-    e.preventDefault();
-    if (el && id !== 'top') el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else scrollTo({ top: 0, behavior: 'smooth' });
+    const id = a.getAttribute('href').slice(1), el = id && id !== 'top' ? document.getElementById(id) : null;
+    e.preventDefault(); go(el);
   });
 })();
 (() => {
@@ -616,7 +629,7 @@
     const setCase = on => {
       caseEl.classList.toggle('on', on); moreBtn.setAttribute('aria-expanded', on);
       moreBtn.firstElementChild.textContent = on ? 'Back to drawings' : 'Read the case study';
-      if (on && matchMedia('(max-width: 1000px)').matches) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (on && matchMedia('(max-width: 1000px)').matches) window.goTo(stageEl);
     };
     moreBtn.addEventListener('click', () => setCase(!caseEl.classList.contains('on')));
     const show = () => {
@@ -661,6 +674,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   const setMenu = open => {
+    if (window.lenis) open ? window.lenis.stop() : window.lenis.start();   // the page holds still behind the menu
     root.classList.toggle('menu-open', open); nav.classList.toggle('keep', open);
     toggle.setAttribute('aria-expanded', open); toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
