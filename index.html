@@ -1451,6 +1451,17 @@ async function build(renderer) {
       undefined, () => (n > 1 ? setTimeout(() => go(n - 1), 900 * (tries - n + 1)) : res(null)));
     go(tries);
   });
+  /* ---------- opening sheet: the rendered plan, shown on its own, then dissolving as the house drafts itself in ---------- */
+  const sheetMat = new THREE.MeshBasicMaterial({ map: await loadTex('assets/hero-plan.webp'), transparent: true, opacity: 0,
+    depthWrite: false, depthTest: false, toneMapped: false });
+  const sheet = (() => {
+    const SH = PLOT.x2 - PLOT.x1, SW = SH * 672 / 741;                  // as wide as the plot, at the image's own proportions
+    const geo = new THREE.PlaneGeometry(SW, SH); geo.rotateX(-Math.PI / 2); geo.rotateY(-Math.PI / 2);   // upright on screen in the top view
+    const m = new THREE.Mesh(geo, sheetMat);
+    m.position.set((PLOT.x1 + PLOT.x2) / 2, CUT + 0.05, (PLOT.y1 + PLOT.y2) / 2); m.renderOrder = 10;
+    m.userData.big = 1; m.userData.dx = 0;            // set in resize(): screen-filling size and centre
+    scene.add(m); return m;
+  })();
   {
     // ground beyond the plot: real grass, fading softly into the page; a paved footpath along the front
     const load = (url, rep) => loadTex(url).then(t => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); } return t; });
@@ -1765,6 +1776,12 @@ async function build(renderer) {
       return true;
     };
     for (let k = 0; k < 40 && !fits(); k++) rTop *= 1.05;
+    {                                                              // the opening sheet: as big as the screen allows, centred under the nav
+      const [lo, hi] = extent(PLAN_PTS, pose(0), h), ppm = (hi - lo) / (PLOT.x2 - PLOT.x1);
+      const SHt = Math.min((h - NAV - (narrow ? 56 : 96)) / ppm, (narrow ? 0.92 : 0.62) * w / (672 / 741 * ppm));
+      sheet.userData.big = SHt / (PLOT.x2 - PLOT.x1);
+      sheet.userData.dx = ((lo + hi) / 2 - lift.top - (NAV + (h - NAV) / 2)) / ppm;   // screen up is world +x in the top view
+    }
     root.style.setProperty('--model-bottom', `${Math.round(endBox[1] - off)}px`);
     root.style.setProperty('--intro-gap', `${gap}px`);
   }
@@ -2132,7 +2149,9 @@ async function build(renderer) {
   const lib = performance.getEntriesByType('resource').find(r => r.name.includes('three.module.min.js'));
   const SKIP = !!navE && (navE.type === 'reload' || navE.type === 'back_forward')   // a normal reload takes three.js from the cache;
     && !(lib && lib.transferSize > 50000);                                          // (or revalidates it: headers only); a hard reload downloads it whole and replays
-  const T_TURN0 = 2.7, T_TURN = 5.6, SPEED = 2;              // the whole intro plays at twice this pace
+  const T_TURN0 = 3.6, T_TURN = 5.6, SPEED = 2;
+  const TW = 3.0;                                                  // the house starts drafting in as the rendered plan dissolves
+  let houseShown = true;              // the whole intro plays at twice this pace
   const order = groundWalls.map((g, i) => ({ g, d: (i / groundWalls.length) * 1.3 }));
   const eSine = x => 0.5 - 0.5 * Math.cos(Math.PI * x);          // gentlest in-out
   const eQuint = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
@@ -2147,8 +2166,15 @@ async function build(renderer) {
     const t = T_AT >= 0 ? T_AT : reduced || SKIP ? 99 : (sec - started) * SPEED;
 
     // 1 — the walls draft themselves in
-    for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eQuint(clamp((t - d) / 0.9)));
-    const f = sstep(1.0, 2.4, t);
+    sheetMat.opacity = sstep(0, 0.9, t) * (1 - sstep(TW + 0.3, TW + 1.4, t));
+    sheet.visible = sheetMat.opacity > 0.001;
+    { const k = eSine(sstep(TW, TW + 1.4, t));                       // dissolving, it settles onto the house's footprint
+      sheet.scale.setScalar(lerp(sheet.userData.big, 1, k)); sheet.position.x = (PLOT.x1 + PLOT.x2) / 2 + lerp(sheet.userData.dx, 0, k); }
+    const houseOn = t >= TW;                                         // only the rendered plan until then
+    if (houseOn !== houseShown) { houseShown = houseOn;
+      for (const o of scene.children) if (!o.isLight && o !== sheet && !env.grow.includes(o)) o.visible = houseOn; }
+    for (const { g, d } of order) g.scale[g.userData.axis] = Math.max(0.0001, eQuint(clamp((t - TW - d) / 0.9)));
+    const f = sstep(TW + 0.2, TW + 1.4, t);
     planMat.opacity = f;
     sun.shadow.intensity = 0.62 * f;
     if (!faded) {
