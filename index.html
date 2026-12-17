@@ -394,7 +394,7 @@
       <div class="panel about__intro">
         <div class="about__frame"><img class="about__photo" src="assets/about/naveed-1000.webp" srcset="assets/about/naveed-640.webp 640w, assets/about/naveed-1000.webp 1000w" sizes="(max-width: 860px) 40vw, 22vw" width="1000" height="1250" alt="Naveed Ahmad" loading="lazy" decoding="async"></div>
         <div class="about__text">
-        <p>I'm Naveed Ahmad, an <b>architectural and interior draftsman</b> based in Islamabad. For four years I've drafted drawings in AutoCAD, first at <b>Falcon Real Estate</b> in Rawalpindi and now at <b>AenZay Interior &amp; Architects</b>.</p>
+        <p>I'm Naveed Ahmad, an <b>architectural and interior draftsman</b> based in Islamabad. For four years I've drafted drawings in AutoCAD, first at <b>Falcon Real Estate</b> in Rawalpindi, then at <b>AenZay Interior &amp; Architects</b>, and now at <b>Archentire</b>.</p>
         <p>Alongside studio work I take on freelance projects: house plans, elevations, submission sets and interior details, with SketchUp models when you want to see the space before it's built.</p>
         </div>
       </div>
@@ -534,7 +534,8 @@
     <header class="head rv"><h2 class="title"><span class="muted">Where I&#8217;ve</span> worked.</h2></header>
     <div class="panel rv">
       <ol class="roles">
-        <li><time>2025 — Present</time><div><h3>Interior Draughtsman &amp; AutoCAD Operator</h3><p>AenZay Interior &amp; Architects, Islamabad</p></div><span class="tag">Current</span></li>
+        <li><time>2026 — Present</time><div><h3>Draftsman</h3><p>Archentire</p></div><span class="tag">Current</span></li>
+        <li><time>2025 — 2026</time><div><h3>Interior Draughtsman &amp; AutoCAD Operator</h3><p>AenZay Interior &amp; Architects, Islamabad</p></div><span class="tag">Interiors</span></li>
         <li><time>Ongoing</time><div><h3>Freelance Draftsman</h3><p>Plans, elevations and interior drawings for private clients and builders.</p></div><span class="tag">Independent</span></li>
         <li><time>2022 — 2024</time><div><h3>Civil Draughtsman &amp; AutoCAD Operator</h3><p>Falcon Real Estate, Rawalpindi · architectural and interior drawings</p></div><span class="tag">2 yrs</span></li>
         <li><time>Training</time><div><h3>Certificate in AutoCAD</h3><p>Rawalpindi Institute of Twin City</p></div><span class="tag">3 months</span></li>
@@ -1728,6 +1729,7 @@ async function build(renderer) {
   let lastW = 0, lastH = 0;
   function resize(force) {
     const hb = $('.hero'), w = hb.clientWidth, h = hb.clientHeight;           // the hero is 100svh: steady while address bars move
+    if (!w || !h) return;                                           // hidden or not laid out yet
     if (force !== true && w === lastW && h === lastH) return;
     lastW = w; lastH = h;
     renderer.setSize(w, h, false);
