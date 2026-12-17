@@ -586,7 +586,7 @@
     const roomsEl = rooms.length > 1 ? el.querySelector('.proj__rooms .pick__list') : null, viewsEl = el.querySelector('.proj__views .pick__list');
     if (!roomsEl) el.querySelector('.proj__rooms')?.remove();
     let room = rooms[0], view = '3D view', front = a, seq = 0;
-    const src = (r, v) => `assets/work/${data.rooms[r][v]}.webp`;
+    const src = (r, v) => `assets/work/${data.rooms[r][v]}.webp?v=2`;
     const moreBtn = el.querySelector('.more'), stageEl = el.querySelector('.stage');
     const caseEl = document.createElement('div'); caseEl.className = 'case';
     caseEl.append(el.querySelector('.case-tpl').content.cloneNode(true)); stageEl.append(caseEl);
@@ -603,14 +603,14 @@
       back.alt = `${room}: ${view === '3D view' ? '3D view' : view.toLowerCase() + ' drawing'}`;
       const done = () => { if (my !== seq || front === back) return;   // stale, or already shown (load and complete can both report)
         back.onload = null; back.classList.add('on'); front.classList.remove('on'); front = back;
-        Object.values(data.rooms[room]).forEach(n => { const i = new Image(); i.src = `assets/work/${n}.webp`; }); };   // the rest of this room, ready to switch
+        Object.values(data.rooms[room]).forEach(n => { const i = new Image(); i.src = `assets/work/${n}.webp?v=2`; }); };   // the rest of this room, ready to switch
       back.onload = done; back.src = s; if (back.complete && back.naturalWidth) done();
       for (const btn of roomsEl ? roomsEl.children : []) btn.setAttribute('aria-pressed', btn.dataset.v === room);
       for (const btn of viewsEl.children) btn.setAttribute('aria-pressed', btn.dataset.v === view);
     };
     const btn = (v, file, on) => {             // a row: thumbnail + label
       const x = document.createElement('button'); x.type = 'button'; x.dataset.v = v;
-      const t = new Image(128, 88); t.alt = ''; t.loading = 'lazy'; t.decoding = 'async'; t.src = `assets/work/thumbs/${file}.webp`;
+      const t = new Image(128, 88); t.alt = ''; t.loading = 'lazy'; t.decoding = 'async'; t.src = `assets/work/thumbs/${file}.webp?v=2`;
       const l = document.createElement('span'); l.innerHTML = v;
       x.append(l, t); x.addEventListener('click', on); return x;
     };
