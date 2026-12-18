@@ -7,9 +7,9 @@
 <meta name="description" content="Naveed Ahmad, architectural draftsman in Rawalpindi: floor plans, elevations, submission and working drawings for residential and commercial projects.">
 <meta name="author" content="Naveed Ahmad">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://naveed.awesomesolutions.tech/">
+<link rel="canonical" href="https://naveed.hs.vc/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://naveed.awesomesolutions.tech/">
+<meta property="og:url" content="https://naveed.hs.vc/">
 <meta property="og:title" content="Naveed Ahmad | Architectural Draftsman">
 <meta property="og:description" content="Floor plans, elevations, submission and working drawings.">
 <meta name="theme-color" content="#f0f0ee">
@@ -1483,7 +1483,7 @@ async function build(renderer) {
     const n = Math.sin(x * 0.45 + z * 0.13) * 0.9 + Math.sin(z * 0.37 - x * 0.21 + 1.7) * 0.7 + Math.sin(x * 1.3 + z * 1.1) * 0.35;
     return 1 - sstep(-1.0, 3.2, d + n);
   };
-  queueMicrotask(() => loadTex('assets/concrete.jpg').then(concreteReady));
+  queueMicrotask(() => loadTex('assets/textures/concrete.jpg').then(concreteReady));
   const loadTex = (url, tries = 4) => new Promise(res => {
     const go = n => new THREE.TextureLoader().load(n < tries ? url : url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; res(t); },
       undefined, () => (n > 1 ? setTimeout(() => go(n - 1), 900 * (tries - n + 1)) : res(null)));
@@ -1495,7 +1495,7 @@ async function build(renderer) {
     const fadeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
     const tl = (url, rep) => { const t = new THREE.TextureLoader().load(url, undefined, undefined, () => {});
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return t; };
-    const lawnT = tl('assets/lawn.jpg', [17, 19]), pavT = tl('assets/paving.jpg', [34, 1.1]), lawnPlotT = tl('assets/lawn.jpg', [2.2, 1.5]), pavPlotT = tl('assets/paving.jpg', [3.2, 3]);
+    const lawnT = tl('assets/textures/lawn.jpg', [17, 19]), pavT = tl('assets/textures/paving.jpg', [34, 1.1]), lawnPlotT = tl('assets/textures/lawn.jpg', [2.2, 1.5]), pavPlotT = tl('assets/textures/paving.jpg', [3.2, 3]);
     const GX0 = -34, GZ0 = -40, GW = 68, GH = 76;
     const groundA = fadeTex(256, 256, (g, w, h) => {
       const im = g.createImageData(w, h);
@@ -1522,7 +1522,7 @@ async function build(renderer) {
       me.rotation.x = -Math.PI / 2; me.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); me.receiveShadow = true; me.renderOrder = 3;
       scene.add(me); env.fade.push([m, 1]);
     };
-    { const t = tl('assets/lawn.jpg', [4.4, 3]); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
+    { const t = tl('assets/textures/lawn.jpg', [4.4, 3]); lay(PLOT.x1 + 0.12, 2.1, 1.1, PLOT.y2 - 0.12, t, 0.012, 0xc9cfba); lay(PLOT.x1 + 0.12, 0.1, -1.3, 2.1, lawnPlotT, 0.012, 0xc9cfba); }
     lay(1.4, 0.0, PLOT.x2 - 0.12, PLOT.y2, pavPlotT, 0.012, 0xffffff);
   }
   {
