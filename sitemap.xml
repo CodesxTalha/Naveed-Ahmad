@@ -1,7 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://naveed.hs.vc/</loc>
     <lastmod>2026-12-18</lastmod>
+    <image:image><image:loc>https://naveed.hs.vc/assets/og.jpg</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/about/naveed-1000.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/3d-models-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/elevations-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/floor-plans-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/interior-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/submission-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/services/working-960.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-bedroom-3d.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-bedroom-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-bedroom-elevation.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-bedroom-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-dining-3d.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-dining-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-dining-elevation.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-dining-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-kitchen-3d.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-kitchen-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-kitchen-elevation.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-kitchen-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-lounge-3d.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-lounge-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-lounge-elevation.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/house-lounge-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/lounge-3d.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/lounge-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/lounge-elevation.webp</image:loc></image:image>
+    <image:image><image:loc>https://naveed.hs.vc/assets/work/lounge-layout.webp</image:loc></image:image>
   </url>
 </urlset>
